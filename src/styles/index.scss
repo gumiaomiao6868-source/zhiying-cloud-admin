@@ -1,0 +1,195 @@
+:root {
+  --zy-primary: #1f4ed8;
+  --zy-primary-light: #3d6cf0;
+  --zy-primary-dark: #173ba6;
+  --zy-primary-soft: #eef3ff;
+  --zy-success: #16a34a;
+  --zy-warning: #f59e0b;
+  --zy-danger: #ef4444;
+  --zy-info: #0ea5e9;
+  --zy-purple: #7c5cf0;
+
+  --zy-text-primary: #1b2437;
+  --zy-text-regular: #4a5568;
+  --zy-text-secondary: #8a94a6;
+  --zy-text-placeholder: #b4bcca;
+
+  --zy-bg-page: #f4f6fb;
+  --zy-bg-card: #ffffff;
+  --zy-bg-hover: #f2f5fb;
+  --zy-border: #e8ecf4;
+  --zy-border-light: #f0f3f9;
+
+  --zy-sidebar-bg: #0e1b33;
+  --zy-sidebar-text: #93a1bd;
+  --zy-sidebar-text-active: #ffffff;
+  --zy-sidebar-width: 236px;
+  --zy-sidebar-collapsed-width: 72px;
+  --zy-navbar-height: 64px;
+  --zy-tags-height: 46px;
+
+  --zy-radius-sm: 8px;
+  --zy-radius-md: 12px;
+  --zy-radius-lg: 16px;
+  --zy-shadow-card: 0 1px 2px rgba(20, 40, 90, 0.04), 0 8px 24px rgba(20, 40, 90, 0.06);
+  --zy-shadow-hover: 0 4px 12px rgba(20, 40, 90, 0.06), 0 16px 40px rgba(20, 40, 90, 0.1);
+  --zy-shadow-popover: 0 12px 32px rgba(20, 40, 90, 0.14);
+
+  --zy-font:
+    'Inter', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Helvetica Neue', Arial,
+    sans-serif;
+
+  /* Element Plus 主题色对齐品牌色 */
+  --el-color-primary: #1f4ed8;
+  --el-color-primary-light-3: #5c81e6;
+  --el-color-primary-light-5: #8aa5ec;
+  --el-color-primary-light-7: #b8c9f3;
+  --el-color-primary-light-8: #d0dcf7;
+  --el-color-primary-light-9: #eef3ff;
+  --el-color-primary-dark-2: #173ba6;
+  --el-font-family: var(--zy-font);
+  --el-border-radius-base: 8px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  font-family: var(--zy-font);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--zy-text-primary);
+  background-color: var(--zy-bg-page);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #ccd4e2;
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #aeb9cc;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- 通用页面结构 ---------- */
+.page-container {
+  padding: 20px 24px 28px;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+
+  .page-title {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    color: var(--zy-text-primary);
+  }
+
+  .page-subtitle {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--zy-text-secondary);
+  }
+
+  .page-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 576px) {
+  .page-container {
+    padding: 16px 14px 24px;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .page-actions {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+}
+
+.card-panel {
+  background: var(--zy-bg-card);
+  border: 1px solid var(--zy-border-light);
+  border-radius: var(--zy-radius-lg);
+  box-shadow: var(--zy-shadow-card);
+}
+
+/* ---------- 路由过渡 ---------- */
+.fade-slide-enter-active,
+.fade-slide-leave-active {
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease;
+}
+
+.fade-slide-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.fade-slide-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* ---------- Element Plus 细节微调 ---------- */
+.el-button {
+  font-weight: 500;
+}
+
+.el-card {
+  border: none;
+}
+
+.el-dropdown-menu__item {
+  font-size: 13px;
+}
+
+.el-popper.is-light {
+  border-radius: 10px;
+}
