@@ -134,7 +134,10 @@
               v-model="form.username"
               placeholder="请输入账号"
               autocomplete="username"
+              clearable
               :prefix-icon="User"
+              @input="handleUsernameInput"
+              @clear="clearRememberedUsername"
             />
           </el-form-item>
 
@@ -151,7 +154,9 @@
           </el-form-item>
 
           <div class="login-options">
-            <el-checkbox v-model="form.remember">记住账号</el-checkbox>
+            <el-checkbox v-model="form.remember" @change="handleRememberChange">
+              记住账号
+            </el-checkbox>
             <button class="text-link" type="button" @click="handleForgot">忘记密码？</button>
           </div>
 
@@ -202,7 +207,7 @@ const shaking = ref(false)
 const form = reactive({
   username: '',
   password: '',
-  remember: true
+  remember: false
 })
 
 const rules = {
@@ -243,6 +248,18 @@ onMounted(() => {
     form.remember = true
   }
 })
+
+function clearRememberedUsername() {
+  setRememberedUsername('')
+}
+
+function handleUsernameInput(value) {
+  if (!value) clearRememberedUsername()
+}
+
+function handleRememberChange(checked) {
+  if (!checked) clearRememberedUsername()
+}
 
 function fillDemoAccount() {
   form.username = 'admin'
