@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { getToken } from '@/utils/auth'
+import { getValidSessionUser } from '@/utils/auth'
+import { getDefaultRoutePath, hasPermission } from '@/utils/permission'
 import routes from './routes'
 
 const router = createRouter({
@@ -9,24 +10,28 @@ const router = createRouter({
 })
 
 router.beforeEach((to) => {
-  const token = getToken()
+  const session = getValidSessionUser()
 
   if (to.meta.public) {
-    if (to.name === 'Login' && token) {
+    if (to.name === 'Login' && session) {
       const redirect =
         typeof to.query.redirect === 'string' && to.query.redirect.startsWith('/')
           ? to.query.redirect
-          : '/dashboard'
+          : getDefaultRoutePath(session)
       return { path: redirect }
     }
     return true
   }
 
-  if (!token) {
+  if (!session) {
     return {
       path: '/login',
       query: to.fullPath === '/' ? {} : { redirect: to.fullPath }
     }
+  }
+
+  if (to.meta.permission && !hasPermission(to.meta.permission, session)) {
+    return { path: '/403' }
   }
 
   return true

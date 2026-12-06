@@ -38,13 +38,17 @@
 </template>
 
 <script setup>
-import { watch } from 'vue'
+import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTabs } from '@/composables/useTabs'
+import { getValidSessionUser } from '@/utils/auth'
+import { getDefaultRoutePath, getUserMenuPermissions } from '@/utils/permission'
+import { onRbacChanged } from '@/utils/rbacEvents'
 
 const route = useRoute()
 const router = useRouter()
 const { tabs, addTab, removeTab, closeOthers, closeAll } = useTabs()
+let unsubscribeRbac = null
 
 watch(
   () => route.path,
@@ -54,13 +58,37 @@ watch(
   { immediate: true }
 )
 
+function pruneInaccessibleTabs() {
+  const session = getValidSessionUser()
+  if (!session) {
+    tabs.splice(0, tabs.length)
+    return
+  }
+
+  const permissions = new Set(getUserMenuPermissions(session))
+  for (let index = tabs.length - 1; index >= 0; index -= 1) {
+    const tab = tabs[index]
+    const permission = tab.permission || router.resolve(tab.path).meta?.permission
+    if (permission && !permissions.has(permission)) tabs.splice(index, 1)
+  }
+}
+
+onMounted(() => {
+  unsubscribeRbac = onRbacChanged(pruneInaccessibleTabs)
+})
+
+onBeforeUnmount(() => {
+  unsubscribeRbac?.()
+  unsubscribeRbac = null
+})
+
 function closeTab(tab) {
   const wasActive = route.path === tab.path
   const index = removeTab(tab.path)
   if (!wasActive) return
 
   const next = tabs[Math.max(0, index - 1)] || tabs[0]
-  router.push(next ? next.path : '/dashboard')
+  router.push(next ? next.path : getDefaultRoutePath())
 }
 
 function handleCommand(command) {
@@ -70,7 +98,7 @@ function handleCommand(command) {
   }
   closeAll()
   if (!tabs.some((tab) => tab.path === route.path)) {
-    router.push('/dashboard')
+    router.push(getDefaultRoutePath())
   }
 }
 </script>

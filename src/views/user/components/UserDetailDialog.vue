@@ -47,7 +47,7 @@
 
     <template #footer>
       <el-button @click="visible = false">关闭</el-button>
-      <el-button type="primary" @click="emit('edit', user)">编辑</el-button>
+      <el-button v-permission="'user:edit'" type="primary" @click="emit('edit', user)">编辑</el-button>
     </template>
   </el-dialog>
 </template>

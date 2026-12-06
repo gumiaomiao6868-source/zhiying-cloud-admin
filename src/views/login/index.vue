@@ -187,15 +187,13 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { User, Lock } from '@element-plus/icons-vue'
 import { login } from '@/api/auth'
-import {
-  setToken,
-  setUserInfo,
-  getRememberedUsername,
-  setRememberedUsername
-} from '@/utils/auth'
+import { clearAuth, setAuthSession, getRememberedUsername, setRememberedUsername } from '@/utils/auth'
+import { getDefaultRoutePath } from '@/utils/permission'
+import { useTabs } from '@/composables/useTabs'
 
 const router = useRouter()
 const route = useRoute()
+const { resetTabs } = useTabs()
 
 const formRef = ref(null)
 const loading = ref(false)
@@ -274,15 +272,20 @@ async function handleLogin() {
       username: form.username.trim(),
       password: form.password
     })
-    setToken(result.token)
-    setUserInfo(result.user)
+    clearAuth()
+    setAuthSession(result.token, result.user)
+    resetTabs()
     setRememberedUsername(form.remember ? form.username.trim() : '')
 
     ElMessage.success(`欢迎回来，${result.user.name}`)
-    const redirect =
+    const requestedRedirect =
       typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/')
         ? route.query.redirect
-        : '/dashboard'
+        : ''
+    const redirect =
+      requestedRedirect && requestedRedirect !== '/login'
+        ? requestedRedirect
+        : getDefaultRoutePath(result.user)
     router.replace(redirect)
   } catch {
     triggerShake()

@@ -28,28 +28,45 @@
         class="sidebar__menu"
         router
       >
-        <el-menu-item v-for="item in menuRoutes" :key="item.path" :index="item.path">
-          <el-icon><component :is="item.meta.icon" /></el-icon>
-          <template #title>
-            <span class="menu-title">{{ item.meta.title }}</span>
-          </template>
-        </el-menu-item>
+        <template v-for="item in visibleMenuRoutes" :key="item.path">
+          <el-sub-menu v-if="item.children?.length" :index="item.path">
+            <template #title>
+              <el-icon><component :is="item.meta.icon" /></el-icon>
+              <span class="menu-title">{{ item.meta.title }}</span>
+            </template>
+            <el-menu-item v-for="child in item.children" :key="child.path" :index="child.path">
+              <el-icon><component :is="child.meta.icon" /></el-icon>
+              <template #title>
+                <span class="menu-title">{{ child.meta.title }}</span>
+              </template>
+            </el-menu-item>
+          </el-sub-menu>
+
+          <el-menu-item v-else :index="item.path">
+            <el-icon><component :is="item.meta.icon" /></el-icon>
+            <template #title>
+              <span class="menu-title">{{ item.meta.title }}</span>
+            </template>
+          </el-menu-item>
+        </template>
       </el-menu>
     </el-scrollbar>
 
     <div class="sidebar__footer">
       <div class="sidebar__version">
         <span class="version-dot"></span>
-        <span class="version-text">v1.0.0 · 第一阶段</span>
+        <span class="version-text">v1.0.0</span>
       </div>
     </div>
   </aside>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { menuRoutes } from '@/router/menu'
+import { getUserMenuPermissions } from '@/utils/permission'
+import { useRbacRevision } from '@/composables/useRbacRevision'
 import logoUrl from '@/assets/logo.svg'
 
 defineProps({
@@ -59,7 +76,32 @@ defineProps({
 })
 
 const route = useRoute()
-const activePath = computed(() => route.path)
+const rbacRevision = useRbacRevision()
+const activePath = ref(route.path)
+const visibleMenuRoutes = ref([])
+
+function filterMenuRoutes(routes, permissions) {
+  return routes.reduce((visible, item) => {
+    if (item.meta?.permission && !permissions.has(item.meta.permission)) return visible
+
+    const children = Array.isArray(item.children)
+      ? filterMenuRoutes(item.children, permissions)
+      : []
+    if (item.children?.length && !children.length) return visible
+
+    visible.push(children.length ? { ...item, children } : item)
+    return visible
+  }, [])
+}
+
+watch(
+  [() => route.fullPath, rbacRevision],
+  () => {
+    activePath.value = route.path
+    visibleMenuRoutes.value = filterMenuRoutes(menuRoutes, new Set(getUserMenuPermissions()))
+  },
+  { immediate: true }
+)
 </script>
 
 <style scoped lang="scss">

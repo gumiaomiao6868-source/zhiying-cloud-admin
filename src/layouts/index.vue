@@ -23,16 +23,23 @@
 
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import Sidebar from './components/Sidebar.vue'
 import Navbar from './components/Navbar.vue'
 import TagsView from './components/TagsView.vue'
+import { getValidSessionUser } from '@/utils/auth'
+import { hasPermission } from '@/utils/permission'
+import { onRbacChanged } from '@/utils/rbacEvents'
+import { useTabs } from '@/composables/useTabs'
 
 const route = useRoute()
+const router = useRouter()
+const { resetTabs } = useTabs()
 
 const collapsed = ref(false)
 const isMobile = ref(false)
 const mobileOpen = ref(false)
+let unsubscribeRbac = null
 
 function handleResize() {
   const mobile = window.innerWidth < 992
@@ -51,6 +58,19 @@ function handleToggleSidebar() {
   }
 }
 
+function handleRbacChanged() {
+  const session = getValidSessionUser()
+  if (!session) {
+    resetTabs()
+    router.replace('/login')
+    return
+  }
+
+  if (route.meta.permission && !hasPermission(route.meta.permission, session)) {
+    router.replace('/403')
+  }
+}
+
 watch(
   () => route.path,
   () => {
@@ -61,10 +81,13 @@ watch(
 onMounted(() => {
   handleResize()
   window.addEventListener('resize', handleResize)
+  unsubscribeRbac = onRbacChanged(handleRbacChanged)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', handleResize)
+  unsubscribeRbac?.()
+  unsubscribeRbac = null
 })
 </script>
 

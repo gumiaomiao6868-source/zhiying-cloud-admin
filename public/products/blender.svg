@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-label="商品图片">
+  <defs>
+    <linearGradient id="bg-blender" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#be123c"/>
+      <stop offset="100%" stop-color="#fb7185"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" rx="28" fill="url(#bg-blender)"/>
+  <circle cx="330" cy="64" r="96" fill="#ffffff" opacity="0.08"/>
+  <circle cx="56" cy="342" r="82" fill="#ffffff" opacity="0.07"/>
+  <circle cx="318" cy="318" r="34" fill="#ffffff" opacity="0.1"/>
+  <g transform="translate(120 120) scale(0.15625)" fill="#ffffff">
+    <path d="M768 192a192 192 0 1 1-8 383.808A256.13 256.13 0 0 1 512 768H320A256 256 0 0 1 64 512V160a32 32 0 0 1 32-32h640a32 32 0 0 1 32 32zm0 64v256a128 128 0 1 0 0-256M96 832h640a32 32 0 1 1 0 64H96a32 32 0 1 1 0-64m32-640v320a192 192 0 0 0 192 192h192a192 192 0 0 0 192-192V192z"/>
+  </g>
+</svg>

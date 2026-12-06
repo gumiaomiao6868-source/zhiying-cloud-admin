@@ -12,6 +12,7 @@ export function useTabs() {
       name: route.name,
       title: route.meta.title,
       icon: route.meta.icon || 'Menu',
+      permission: route.meta.permission || '',
       affix: Boolean(route.meta.affix)
     })
   }
@@ -33,5 +34,9 @@ export function useTabs() {
     tabs.splice(0, tabs.length, ...affixTabs)
   }
 
-  return { tabs, addTab, removeTab, closeOthers, closeAll }
+  function resetTabs() {
+    tabs.splice(0, tabs.length)
+  }
+
+  return { tabs, addTab, removeTab, closeOthers, closeAll, resetTabs }
 }

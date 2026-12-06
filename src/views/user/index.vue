@@ -2,7 +2,7 @@
   <div class="page-container user-page">
     <PageHeader title="用户管理" subtitle="管理平台用户信息及账号状态">
       <template #actions>
-        <el-button type="primary" @click="openCreate">
+        <el-button v-permission="'user:create'" type="primary" @click="openCreate">
           <el-icon><Plus /></el-icon>
           <span>新增用户</span>
         </el-button>
@@ -77,7 +77,7 @@
           </p>
         </div>
         <div class="table-panel__tools">
-          <el-button class="restore-btn" text @click="restoreUsers">
+          <el-button v-permission="'user:reset'" class="restore-btn" text @click="restoreUsers">
             <el-icon><RefreshLeft /></el-icon>
             <span>恢复初始数据</span>
           </el-button>
@@ -142,11 +142,11 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="188" fixed="right">
+        <el-table-column v-if="hasUserActions" label="操作" width="188" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="openDetail(row)">查看详情</el-button>
-            <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
-            <el-button link type="danger" @click="removeUser(row)">删除</el-button>
+            <el-button v-permission="'user:view'" link type="primary" @click="openDetail(row)">查看详情</el-button>
+            <el-button v-permission="'user:edit'" link type="primary" @click="openEdit(row)">编辑</el-button>
+            <el-button v-permission="'user:delete'" link type="danger" @click="removeUser(row)">删除</el-button>
           </template>
         </el-table-column>
 
@@ -191,9 +191,12 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { formatDateTime } from '@/utils/format'
+import { hasAnyPermission } from '@/utils/permission'
+import { ensurePermission } from '@/utils/permissionGuard'
+import { useRbacRevision } from '@/composables/useRbacRevision'
 import UserAvatar from './components/UserAvatar.vue'
 import UserFormDialog from './components/UserFormDialog.vue'
 import UserDetailDialog from './components/UserDetailDialog.vue'
@@ -221,17 +224,26 @@ const editingUser = ref(null)
 const detailVisible = ref(false)
 const detailUser = ref(null)
 
+const rbacRevision = useRbacRevision()
+const hasUserActions = computed(() => {
+  rbacRevision.value
+  return hasAnyPermission(['user:view', 'user:edit', 'user:delete'])
+})
+
 function openCreate() {
+  if (!ensurePermission('user:create')) return
   editingUser.value = null
   formVisible.value = true
 }
 
 function openEdit(row) {
+  if (!ensurePermission('user:edit')) return
   editingUser.value = { ...row }
   formVisible.value = true
 }
 
 function openDetail(row) {
+  if (!ensurePermission('user:view')) return
   detailUser.value = row
   detailVisible.value = true
 }

@@ -35,6 +35,7 @@
 import { computed, ref } from 'vue'
 import echarts from '@/utils/echarts'
 import BaseEChart from '@/components/BaseEChart.vue'
+import { getDefaultStatisticsRange } from '@/utils/systemSettings'
 
 const props = defineProps({
   trend: {
@@ -47,7 +48,7 @@ const ranges = [
   { label: '近 7 天', value: 'week' },
   { label: '近 30 天', value: 'month' }
 ]
-const range = ref('week')
+const range = ref(getDefaultStatisticsRange())
 
 const active = computed(() => props.trend[range.value] || { dates: [], sales: [], orders: [] })
 

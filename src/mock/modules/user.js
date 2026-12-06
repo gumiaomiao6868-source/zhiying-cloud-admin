@@ -1,4 +1,14 @@
+import {
+  pruneUserRoleAssignments,
+  removeUserRoleAssignments
+} from '../../utils/userRoleStorage.js'
+
 const STORAGE_KEY = 'zhiying:user-records'
+const CORRUPT_BACKUP_KEY = `${STORAGE_KEY}:corrupt-backup`
+
+let pendingCorruptRaw = null
+let pendingCorruptCount = null
+let shouldPersistStoredUsers = false
 
 const seedUsers = [
   ['陈嘉禾', 'chenjiahe', '13800138001', 'chenjiahe@zhiying.com', '2024-11-06T09:12:34', 'enabled'],
@@ -70,33 +80,147 @@ function isStoredUserValid(user) {
   )
 }
 
-function readStoredUsers() {
+function backupRawRecords(raw, reason, invalidCount) {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw)
-    if (!Array.isArray(parsed) || !parsed.every(isStoredUserValid)) return null
-    return parsed.map((user) => ({
-      ...user,
-      password: typeof user.password === 'string' ? user.password : '123456'
-    }))
+    window.localStorage.setItem(
+      CORRUPT_BACKUP_KEY,
+      JSON.stringify({
+        backedUpAt: new Date().toISOString(),
+        storageKey: STORAGE_KEY,
+        reason,
+        invalidCount,
+        payload: raw
+      })
+    )
+    return CORRUPT_BACKUP_KEY
   } catch {
+    return ''
+  }
+}
+
+function recordCorruptData(raw, reason, invalidCount, message) {
+  const backupKey = backupRawRecords(raw, reason, invalidCount)
+  const countText =
+    invalidCount === null ? '非法记录数量未知' : `非法记录 ${invalidCount} 条`
+
+  if (backupKey) {
+    shouldPersistStoredUsers = true
+    console.warn(`[${STORAGE_KEY}] ${message}，${countText}；原始数据已备份到 ${backupKey}。`)
+    return true
+  }
+
+  pendingCorruptRaw = raw
+  pendingCorruptCount = invalidCount
+  console.warn(
+    `[${STORAGE_KEY}] ${message}，${countText}；原始数据备份失败。为避免覆盖原始数据，本次不写入主存储，当前会话使用可用数据。`
+  )
+  return false
+}
+
+function normalizeStoredUser(user) {
+  return {
+    ...user,
+    password: typeof user.password === 'string' ? user.password : '123456'
+  }
+}
+
+function readStoredUsers() {
+  let raw
+  try {
+    raw = window.localStorage.getItem(STORAGE_KEY)
+  } catch {
+    console.warn(
+      `[${STORAGE_KEY}] 无法读取 localStorage，当前会话使用初始数据，且不会覆盖现有存储。`
+    )
     return null
   }
+
+  if (raw === null) {
+    shouldPersistStoredUsers = true
+    return null
+  }
+
+  let parsed
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    recordCorruptData(raw, 'JSON 解析失败', null, '本地用户数据 JSON 解析失败，将回退初始数据')
+    return null
+  }
+
+  if (!Array.isArray(parsed)) {
+    recordCorruptData(raw, '根节点不是数组', null, '本地用户数据根节点不是数组，将回退初始数据')
+    return null
+  }
+
+  if (!parsed.length) return []
+
+  const validUsers = parsed.filter(isStoredUserValid)
+  const invalidCount = parsed.length - validUsers.length
+
+  if (!invalidCount) return validUsers.map(normalizeStoredUser)
+
+  if (!validUsers.length) {
+    recordCorruptData(
+      raw,
+      '全部记录校验失败',
+      invalidCount,
+      '本地用户数据全部校验失败，将回退初始数据'
+    )
+    return null
+  }
+
+  recordCorruptData(
+    raw,
+    '部分记录校验失败',
+    invalidCount,
+    `本地用户数据存在非法记录，过滤后保留 ${validUsers.length} 条合法记录`
+  )
+  return validUsers.map(normalizeStoredUser)
 }
 
 const storedUsers = readStoredUsers()
 const users = storedUsers || createSeedUsers()
 
+function ensurePendingCorruptBackup() {
+  if (pendingCorruptRaw === null) return true
+
+  const backupKey = backupRawRecords(
+    pendingCorruptRaw,
+    '写入前补充备份',
+    pendingCorruptCount
+  )
+  const countText =
+    pendingCorruptCount === null ? '非法记录数量未知' : `非法记录 ${pendingCorruptCount} 条`
+
+  if (!backupKey) {
+    console.warn(
+      `[${STORAGE_KEY}] 原始损坏数据仍未备份成功（${countText}），已阻止写入以避免覆盖；请清理浏览器存储空间后重试。`
+    )
+    return false
+  }
+
+  pendingCorruptRaw = null
+  pendingCorruptCount = null
+  console.warn(
+    `[${STORAGE_KEY}] 原始损坏数据已补充备份到 ${backupKey}（${countText}），继续写入清洗后的数据。`
+  )
+  return true
+}
+
 function persistUsers() {
+  if (!ensurePendingCorruptBackup()) return false
+
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(users))
+    return true
   } catch {
-    // 浏览器禁用 localStorage 时退化为内存数据，不影响当前会话使用
+    console.warn(`[${STORAGE_KEY}] 用户数据写入 localStorage 失败，当前修改仅在本次会话生效。`)
+    return false
   }
 }
 
-if (!storedUsers) persistUsers()
+if (shouldPersistStoredUsers) persistUsers()
 
 function toPublicUser(user) {
   const { password, ...rest } = user
@@ -121,6 +245,26 @@ function nextUserId() {
 
 function findUser(id) {
   return users.find((user) => user.id === id)
+}
+
+export function findUserByAccount(account) {
+  const keyword = String(account || '').trim().toLowerCase()
+  if (!keyword) return null
+  const user = users.find((item) => item.account.toLowerCase() === keyword)
+  return user ? { ...user } : null
+}
+
+export function findUserById(id) {
+  const user = findUser(String(id || ''))
+  return user ? { ...user } : null
+}
+
+export function listUserRecords() {
+  return users.map(toPublicUser)
+}
+
+export function listUserRecordIds() {
+  return users.map((user) => user.id)
 }
 
 function assertAccountAvailable(account, excludeId, config) {
@@ -199,11 +343,13 @@ function deleteUserRecord(id, config) {
   const index = users.findIndex((user) => user.id === id)
   if (index === -1) fail(config, '用户不存在或已被删除', 404)
   users.splice(index, 1)
+  removeUserRoleAssignments(id)
   persistUsers()
   return { id }
 }
 
 function resetUserRecords() {
+  pruneUserRoleAssignments(users.map((user) => user.id))
   users.splice(0, users.length, ...createSeedUsers())
   persistUsers()
   return { total: users.length }
@@ -211,6 +357,7 @@ function resetUserRecords() {
 
 export function handleUserMock({ method, url, params, body, config }) {
   if (method === 'get' && url === '/users') {
+    pruneUserRoleAssignments(users.map((user) => user.id))
     return queryUsers(params)
   }
 

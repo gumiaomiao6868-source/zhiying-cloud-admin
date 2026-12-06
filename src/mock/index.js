@@ -1,4 +1,11 @@
 import { handleUserMock } from './modules/user'
+import { handleProductMock } from './modules/product'
+import { handleOrderMock } from './modules/order'
+import { handleRoleMock } from './modules/role'
+import { handleUserRoleMock } from './modules/userRole'
+import { handleOperationLogMock } from './modules/operationLog'
+import { handleAuthMock } from './modules/auth'
+import { assertMockPermission } from './permission'
 
 const ms = (value) => new Promise((resolve) => setTimeout(resolve, value))
 
@@ -138,27 +145,12 @@ export default async function handleMock(config) {
 
   await ms(300 + Math.random() * 350)
 
-  if (method === 'post' && url === '/auth/login') {
-    if (body.username === 'admin' && body.password === '123456') {
-      return {
-        token: `mock-token-${Date.now()}`,
-        user: {
-          name: '林知远',
-          username: 'admin',
-          role: '超级管理员',
-          department: '数据运营中心'
-        }
-      }
-    }
-    const error = new Error('用户名或密码错误，请使用演示账号登录')
-    error.config = config
-    error.response = {
-      status: 401,
-      data: { message: error.message },
-      config
-    }
-    throw error
+  const authResult = handleAuthMock({ method, url, body, config })
+  if (authResult !== undefined) {
+    return authResult
   }
+
+  assertMockPermission(config, method, url)
 
   if (method === 'get' && url === '/dashboard/overview') {
     return JSON.parse(JSON.stringify(overview))
@@ -173,6 +165,61 @@ export default async function handleMock(config) {
   })
   if (userResult !== undefined) {
     return userResult
+  }
+
+  const productResult = handleProductMock({
+    method,
+    url,
+    params: config.params || {},
+    body,
+    config
+  })
+  if (productResult !== undefined) {
+    return productResult
+  }
+
+  const orderResult = handleOrderMock({
+    method,
+    url,
+    params: config.params || {},
+    body,
+    config
+  })
+  if (orderResult !== undefined) {
+    return orderResult
+  }
+
+  const roleResult = handleRoleMock({
+    method,
+    url,
+    params: config.params || {},
+    body,
+    config
+  })
+  if (roleResult !== undefined) {
+    return roleResult
+  }
+
+  const userRoleResult = handleUserRoleMock({
+    method,
+    url,
+    params: config.params || {},
+    body,
+    config
+  })
+  if (userRoleResult !== undefined) {
+    return userRoleResult
+  }
+
+  const operationLogResult = handleOperationLogMock({
+    method,
+    url,
+    params: config.params || {},
+    body,
+    config
+  })
+  if (operationLogResult !== undefined) {
+    return operationLogResult
   }
 
   const error = new Error(`Mock 接口不存在：${method.toUpperCase()} ${url}`)

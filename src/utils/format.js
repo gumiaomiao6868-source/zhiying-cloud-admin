@@ -11,6 +11,15 @@ export function formatDateTime(value = new Date()) {
   return `${formatDate(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
 }
 
+export function formatCurrency(value, prefix = '¥') {
+  const amount = Number(value)
+  if (!Number.isFinite(amount)) return '—'
+  return `${prefix}${amount.toLocaleString('zh-CN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  })}`
+}
+
 export function getGreeting(date = new Date()) {
   const hour = date.getHours()
   if (hour < 6) return '凌晨好'

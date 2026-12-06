@@ -67,9 +67,6 @@
         </div>
         <template #dropdown>
           <el-dropdown-menu>
-            <el-dropdown-item command="profile">
-              <el-icon><User /></el-icon>个人中心
-            </el-dropdown-item>
             <el-dropdown-item command="system">
               <el-icon><Setting /></el-icon>系统设置
             </el-dropdown-item>
@@ -88,7 +85,10 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import Breadcrumb from './Breadcrumb.vue'
+import { logout as logoutRequest } from '@/api/auth'
 import { clearAuth, getUserInfo } from '@/utils/auth'
+import { useTabs } from '@/composables/useTabs'
+import { useRbacRevision } from '@/composables/useRbacRevision'
 
 defineProps({
   collapsed: { type: Boolean, default: false }
@@ -96,14 +96,18 @@ defineProps({
 defineEmits(['toggle-sidebar'])
 
 const router = useRouter()
+const { resetTabs } = useTabs()
+const rbacRevision = useRbacRevision()
 
-const user = computed(
-  () =>
+const user = computed(() => {
+  rbacRevision.value
+  return (
     getUserInfo() || {
       name: '林知远',
       role: '超级管理员'
     }
-)
+  )
+})
 
 const avatarText = computed(() => user.value.name?.slice(0, 1) || '管')
 
@@ -131,14 +135,6 @@ const notices = reactive([
     icon: 'Tickets',
     type: 'danger',
     read: false
-  },
-  {
-    id: 4,
-    title: '新版本 v1.0.0 上线，基础框架已部署完成',
-    time: '12-03',
-    icon: 'CircleCheck',
-    type: 'success',
-    read: true
   }
 ])
 
@@ -168,10 +164,6 @@ onMounted(() => document.addEventListener('fullscreenchange', syncFullscreen))
 onBeforeUnmount(() => document.removeEventListener('fullscreenchange', syncFullscreen))
 
 function handleCommand(command) {
-  if (command === 'profile') {
-    ElMessage.info('个人中心将在后续阶段开放')
-    return
-  }
   if (command === 'system') {
     router.push('/system')
     return
@@ -182,8 +174,14 @@ function handleCommand(command) {
       cancelButtonText: '取消',
       type: 'warning'
     })
-      .then(() => {
+      .then(async () => {
+        try {
+          await logoutRequest()
+        } catch {
+          // 日志写入失败不影响退出登录
+        }
         clearAuth()
+        resetTabs()
         ElMessage.success('已安全退出')
         router.push('/login')
       })

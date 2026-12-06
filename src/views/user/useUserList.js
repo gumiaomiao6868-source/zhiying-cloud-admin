@@ -7,8 +7,8 @@ import {
   resetUsers as resetUsersRequest,
   updateUser
 } from '@/api/user'
-
-const DEFAULT_PAGE_SIZE = 10
+import { ensurePermission } from '@/utils/permissionGuard'
+import { getDefaultPageSize } from '@/utils/systemSettings'
 
 export function useUserList() {
   const loading = ref(false)
@@ -21,7 +21,7 @@ export function useUserList() {
     phone: '',
     status: '',
     page: 1,
-    pageSize: DEFAULT_PAGE_SIZE
+    pageSize: getDefaultPageSize()
   })
 
   const hasFilters = computed(
@@ -79,6 +79,7 @@ export function useUserList() {
   }
 
   async function saveUser(payload, id) {
+    if (!ensurePermission(id ? 'user:edit' : 'user:create')) return false
     submitting.value = true
     try {
       if (id) {
@@ -99,6 +100,7 @@ export function useUserList() {
   }
 
   async function removeUser(row) {
+    if (!ensurePermission('user:delete')) return
     try {
       await ElMessageBox.confirm(
         `确定删除用户「${row.name}」吗？删除后该账号将无法登录平台，且操作不可恢复。`,
@@ -127,6 +129,7 @@ export function useUserList() {
   }
 
   async function restoreUsers() {
+    if (!ensurePermission('user:reset')) return
     try {
       await ElMessageBox.confirm(
         '恢复后将覆盖当前所有新增、编辑和删除记录，还原为初次进入时的模拟数据，是否继续？',

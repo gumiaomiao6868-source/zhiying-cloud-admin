@@ -8,7 +8,7 @@
         您访问的页面不存在或已被移除，请检查地址是否正确，或返回控制台继续操作。
       </p>
       <div class="not-found__actions">
-        <el-button type="primary" size="large" @click="router.push('/dashboard')">
+        <el-button type="primary" size="large" :loading="loggingOut" @click="goHome">
           <el-icon><HomeFilled /></el-icon>
           返回首页
         </el-button>
@@ -19,9 +19,72 @@
 </template>
 
 <script setup>
+import { ref } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { useRouter } from 'vue-router'
+import { logout as logoutRequest } from '@/api/auth'
+import { clearAuth, getValidSessionUser } from '@/utils/auth'
+import { getDefaultRoutePath, hasPermission } from '@/utils/permission'
+import { useTabs } from '@/composables/useTabs'
 
 const router = useRouter()
+const { resetTabs } = useTabs()
+const loggingOut = ref(false)
+
+function getAccessibleHomePath(user) {
+  const path = getDefaultRoutePath(user)
+  const targetPermission = router.resolve(path).meta?.permission
+  if (!targetPermission || hasPermission(targetPermission, user)) return path
+  return ''
+}
+
+async function handleLogout() {
+  if (loggingOut.value) return
+  loggingOut.value = true
+  try {
+    try {
+      await logoutRequest()
+    } catch {
+      // 日志写入失败不影响退出登录
+    }
+    clearAuth()
+    resetTabs()
+    ElMessage.success('已安全退出')
+    router.push('/login')
+  } finally {
+    loggingOut.value = false
+  }
+}
+
+async function goHome() {
+  const user = getValidSessionUser()
+  if (!user) {
+    router.push('/login')
+    return
+  }
+
+  const homePath = getAccessibleHomePath(user)
+  if (homePath) {
+    router.push(homePath)
+    return
+  }
+
+  try {
+    await ElMessageBox.confirm(
+      '当前账号没有任何可访问的业务页面，请退出登录后使用其他账号登录。',
+      '无可访问页面',
+      {
+        confirmButtonText: '退出登录',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+  } catch {
+    return
+  }
+
+  await handleLogout()
+}
 </script>
 
 <style scoped lang="scss">

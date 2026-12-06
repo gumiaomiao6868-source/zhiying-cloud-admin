@@ -1,3 +1,7 @@
+import { findUserById } from '../mock/modules/user.js'
+import { readRbacState } from './rbacStorage.js'
+import { isSuperAdminUser, validateSessionUser } from './rbacSession.js'
+
 const TOKEN_KEY = 'zhiying_token'
 const USER_KEY = 'zhiying_user'
 const REMEMBER_KEY = 'zhiying_remember_username'
@@ -47,4 +51,52 @@ export function setRememberedUsername(username) {
 export function clearAuth() {
   removeToken()
   removeUserInfo()
+}
+
+export function setAuthSession(token, user) {
+  setToken(token)
+  setUserInfo(user)
+}
+
+export function getValidSessionUser() {
+  const token = getToken()
+  if (!token) {
+    removeUserInfo()
+    return null
+  }
+
+  const storedUser = getUserInfo()
+  if (!storedUser) {
+    clearAuth()
+    return null
+  }
+
+  let user = storedUser
+  if (!isSuperAdminUser(storedUser)) {
+    const record = findUserById(storedUser.id)
+    if (!record || record.status !== 'enabled') {
+      clearAuth()
+      return null
+    }
+    user = {
+      ...storedUser,
+      name: record.name,
+      username: record.account
+    }
+  }
+
+  const result = validateSessionUser(user, readRbacState())
+  if (!result.valid) {
+    clearAuth()
+    return null
+  }
+
+  if (JSON.stringify(result.user) !== JSON.stringify(storedUser)) {
+    setUserInfo(result.user)
+  }
+  return result.user
+}
+
+export function restoreSession() {
+  return getValidSessionUser()
 }
