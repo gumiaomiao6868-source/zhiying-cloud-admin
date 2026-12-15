@@ -11,17 +11,17 @@ let pendingCorruptCount = null
 let shouldPersistStoredUsers = false
 
 const seedUsers = [
-  ['陈嘉禾', 'chenjiahe', '13800138001', 'chenjiahe@zhiying.com', '2024-11-06T09:12:34', 'enabled'],
+  ['陈嘉禾', 'R1002', '13800138001', 'chenjiahe@zhiying.com', '2024-11-06T09:12:34', 'enabled'],
   ['周予安', 'zhouyuan', '13900139002', 'zhouyuan@163.com', '2024-11-18T14:05:22', 'enabled'],
   ['苏晚晴', 'suwanqing', '13700137003', 'suwanqing@zhiying.com', '2024-12-02T10:48:09', 'disabled'],
-  ['顾承泽', 'guchengze', '15900159004', 'guchengze@qq.com', '2024-12-15T16:32:41', 'enabled'],
+  ['顾承泽', 'R1003', '15900159004', 'guchengze@qq.com', '2024-12-15T16:32:41', 'enabled'],
   ['沈星野', 'shenxingye', '13600136005', 'shenxingye@zhiying.com', '2024-12-27T08:57:18', 'enabled'],
   ['江听澜', 'jiangtinglan', '18800188006', 'jiangtinglan@126.com', '2025-01-05T11:20:56', 'disabled'],
-  ['许南乔', 'xunanqiao', '13500135007', 'xunanqiao@zhiying.com', '2025-01-19T15:44:03', 'enabled'],
+  ['许南乔', 'R1004', '13500135007', 'xunanqiao@zhiying.com', '2025-01-19T15:44:03', 'enabled'],
   ['唐予川', 'tangyuchuan', '18600186008', 'tangyuchuan@163.com', '2025-02-01T09:38:27', 'enabled'],
-  ['韩清越', 'hanqingyue', '13200132009', 'hanqingyue@zhiying.com', '2025-02-11T13:16:49', 'enabled'],
+  ['韩清越', 'R1003_R1004', '13200132009', 'hanqingyue@zhiying.com', '2025-02-11T13:16:49', 'enabled'],
   ['陆时安', 'lushian', '18700187010', 'lushian@qq.com', '2025-02-23T17:02:10', 'disabled'],
-  ['温以宁', 'wenyining', '13100131011', 'wenyining@zhiying.com', '2025-03-04T10:11:38', 'enabled'],
+  ['温以宁', 'R1005', '13100131011', 'wenyining@zhiying.com', '2025-03-04T10:11:38', 'enabled'],
   ['程亦舟', 'chengyizhou', '15800158012', 'chengyizhou@126.com', '2025-03-16T14:27:55', 'enabled'],
   ['宋知夏', 'songzhixia', '15000150013', 'songzhixia@zhiying.com', '2025-03-29T09:46:13', 'disabled'],
   ['傅砚辞', 'fuyanci', '18900189014', 'fuyanci@163.com', '2025-04-07T16:09:31', 'enabled'],
