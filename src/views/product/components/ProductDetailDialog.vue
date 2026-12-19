@@ -1,10 +1,5 @@
 <template>
-  <el-dialog
-    v-model="visible"
-    title="商品详情"
-    width="min(640px, calc(100vw - 32px))"
-    align-center
-  >
+  <el-dialog v-model="visible" title="商品详情" width="min(640px, calc(100vw - 32px))" align-center>
     <div v-if="product" class="product-detail">
       <div class="detail-profile">
         <ProductImage :src="product.image" :alt="product.name" :size="104" :radius="14" />
@@ -67,7 +62,9 @@
 
     <template #footer>
       <el-button @click="visible = false">关闭</el-button>
-      <el-button v-permission="'product:edit'" type="primary" @click="emit('edit', product)">编辑</el-button>
+      <el-button v-permission="'product:edit'" type="primary" @click="emit('edit', product)"
+        >编辑</el-button
+      >
     </template>
   </el-dialog>
 </template>
@@ -95,9 +92,7 @@ const visible = computed({
   set: (value) => emit('update:modelValue', value)
 })
 
-const stockState = computed(() =>
-  getStockState(props.product?.stock ?? 0, LOW_STOCK_THRESHOLD)
-)
+const stockState = computed(() => getStockState(props.product?.stock ?? 0, LOW_STOCK_THRESHOLD))
 </script>
 
 <style scoped lang="scss">

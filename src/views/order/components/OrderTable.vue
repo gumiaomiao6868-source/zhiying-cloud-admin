@@ -1,10 +1,5 @@
 <template>
-  <el-table
-    v-loading="loading"
-    :data="data"
-    row-key="id"
-    class="order-table"
-  >
+  <el-table v-loading="loading" :data="data" row-key="id" class="order-table">
     <el-table-column label="订单号" min-width="188">
       <template #default="{ row }">
         <div class="order-no-cell">
@@ -34,9 +29,7 @@
             <strong>{{ row.items[0]?.name }}</strong>
             <span>
               共 {{ row.totalQuantity }} 件
-              <template v-if="row.items.length > 1">
-                · 等 {{ row.items.length }} 种商品
-              </template>
+              <template v-if="row.items.length > 1"> · 等 {{ row.items.length }} 种商品 </template>
             </span>
           </div>
         </div>
@@ -60,12 +53,7 @@
 
     <el-table-column label="订单状态" width="96" align="center">
       <template #default="{ row }">
-        <el-tag
-          class="status-tag"
-          :type="getOrderStatusType(row.status)"
-          effect="light"
-          round
-        >
+        <el-tag class="status-tag" :type="getOrderStatusType(row.status)" effect="light" round>
           {{ getOrderStatusLabel(row.status) }}
         </el-tag>
       </template>
@@ -160,11 +148,7 @@
     </el-table-column>
 
     <template #empty>
-      <el-empty
-        v-if="!loading"
-        :image-size="90"
-        description="没有找到符合条件的订单"
-      >
+      <el-empty v-if="!loading" :image-size="90" description="没有找到符合条件的订单">
         <el-button v-if="hasFilters" @click="emit('reset-filters')">清空筛选条件</el-button>
       </el-empty>
     </template>

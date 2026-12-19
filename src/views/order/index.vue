@@ -8,11 +8,7 @@
 
     <OrderStats :stats="stats" :loading="loading" />
 
-    <OrderFilters
-      :filters="filters"
-      @search="handleFilterSearch"
-      @reset="handleFilterReset"
-    />
+    <OrderFilters :filters="filters" @search="handleFilterSearch" @reset="handleFilterReset" />
 
     <section class="table-panel card-panel">
       <header class="table-panel__head">

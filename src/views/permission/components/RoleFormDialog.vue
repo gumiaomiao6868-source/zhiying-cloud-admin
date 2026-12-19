@@ -21,12 +21,7 @@
       <el-row :gutter="16">
         <el-col :xs="24" :sm="12">
           <el-form-item label="角色名称" prop="name">
-            <el-input
-              v-model="form.name"
-              placeholder="请输入角色名称"
-              maxlength="20"
-              clearable
-            />
+            <el-input v-model="form.name" placeholder="请输入角色名称" maxlength="20" clearable />
           </el-form-item>
         </el-col>
 
@@ -76,9 +71,7 @@
         <div>
           <strong>权限配置</strong>
           <p>
-            当前已配置 {{ form.menuPermissions.length }} 个菜单、{{
-              form.buttonPermissions.length
-            }}
+            当前已配置 {{ form.menuPermissions.length }} 个菜单、{{ form.buttonPermissions.length }}
             项操作权限，请在角色列表中通过「配置权限」调整。
           </p>
         </div>
@@ -94,9 +87,7 @@
 
     <template #footer>
       <el-button :disabled="submitting" @click="visible = false">取消</el-button>
-      <el-button type="primary" :loading="submitting" @click="handleConfirm">
-        保存
-      </el-button>
+      <el-button type="primary" :loading="submitting" @click="handleConfirm"> 保存 </el-button>
     </template>
   </el-dialog>
 </template>
@@ -197,10 +188,7 @@ async function handleConfirm() {
       return
     }
 
-    const validation = validateRolePermissions(
-      form.menuPermissions,
-      form.buttonPermissions
-    )
+    const validation = validateRolePermissions(form.menuPermissions, form.buttonPermissions)
     if (!validation.valid) {
       ElMessage.error(validation.message)
       return

@@ -1,10 +1,5 @@
 <template>
-  <span
-    class="user-avatar"
-    :style="avatarStyle"
-    :title="name"
-    aria-hidden="true"
-  >
+  <span class="user-avatar" :style="avatarStyle" :title="name" aria-hidden="true">
     {{ initial }}
   </span>
 </template>

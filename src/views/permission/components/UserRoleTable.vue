@@ -73,9 +73,7 @@
     <el-table-column label="操作" :width="hasAssignPermission ? 246 : 112" fixed="right">
       <template #default="{ row }">
         <div class="row-actions">
-          <el-button link type="primary" @click="emit('detail', row)">
-            权限详情
-          </el-button>
+          <el-button link type="primary" @click="emit('detail', row)"> 权限详情 </el-button>
           <el-button
             v-permission="'permission:user-role:assign'"
             link
@@ -100,11 +98,7 @@
     </el-table-column>
 
     <template #empty>
-      <el-empty
-        v-if="!loading"
-        :image-size="90"
-        description="没有找到符合条件的用户"
-      >
+      <el-empty v-if="!loading" :image-size="90" description="没有找到符合条件的用户">
         <el-button v-if="hasFilters" @click="emit('reset-filters')">清空筛选条件</el-button>
       </el-empty>
     </template>

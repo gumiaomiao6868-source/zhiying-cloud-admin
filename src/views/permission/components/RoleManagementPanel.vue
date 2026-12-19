@@ -2,28 +2,36 @@
   <div class="role-management-panel">
     <div class="role-overview">
       <article class="overview-item">
-        <span class="overview-item__icon is-blue"><el-icon><UserFilled /></el-icon></span>
+        <span class="overview-item__icon is-blue"
+          ><el-icon><UserFilled /></el-icon
+        ></span>
         <div>
           <span>角色总数</span>
           <strong>{{ stats.total }}</strong>
         </div>
       </article>
       <article class="overview-item">
-        <span class="overview-item__icon is-green"><el-icon><CircleCheck /></el-icon></span>
+        <span class="overview-item__icon is-green"
+          ><el-icon><CircleCheck /></el-icon
+        ></span>
         <div>
           <span>启用角色</span>
           <strong>{{ stats.enabled }}</strong>
         </div>
       </article>
       <article class="overview-item">
-        <span class="overview-item__icon is-gray"><el-icon><CircleClose /></el-icon></span>
+        <span class="overview-item__icon is-gray"
+          ><el-icon><CircleClose /></el-icon
+        ></span>
         <div>
           <span>禁用角色</span>
           <strong>{{ stats.disabled }}</strong>
         </div>
       </article>
       <article class="overview-item">
-        <span class="overview-item__icon is-orange"><el-icon><Link /></el-icon></span>
+        <span class="overview-item__icon is-orange"
+          ><el-icon><Link /></el-icon
+        ></span>
         <div>
           <span>已分配角色</span>
           <strong>{{ stats.assignedRoles }}</strong>

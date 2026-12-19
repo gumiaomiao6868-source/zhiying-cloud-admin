@@ -1,17 +1,9 @@
-import {
-  LOG_ACTIONS,
-  LOG_MODULES,
-  ROLE_STATUS,
-  SUPER_ADMIN_ROLE_ID
-} from '@/constants/permission'
+import { LOG_ACTIONS, LOG_MODULES, ROLE_STATUS, SUPER_ADMIN_ROLE_ID } from '@/constants/permission'
 import { getUserButtonPermissions, getUserMenuPermissions } from '@/utils/permission'
 import { recordOperationLog } from '@/utils/operationLog'
 import { getEnabledRoles, BUILT_IN_ADMIN_PROFILE } from '@/utils/rbacSession'
 import { readRbacState, saveRbacState } from '@/utils/rbacStorage'
-import {
-  getUserRoleIdsForUser,
-  pruneUserRoleAssignments
-} from '@/utils/userRoleStorage'
+import { getUserRoleIdsForUser, pruneUserRoleAssignments } from '@/utils/userRoleStorage'
 import { listUserRecords } from './user'
 
 function fail(config, message, status = 400) {
@@ -32,7 +24,9 @@ function persistRbacState(state, config) {
 function isBuiltInAdmin(userId, user) {
   return (
     userId === BUILT_IN_ADMIN_PROFILE.id ||
-    String(user?.account || '').trim().toLowerCase() === BUILT_IN_ADMIN_PROFILE.username
+    String(user?.account || '')
+      .trim()
+      .toLowerCase() === BUILT_IN_ADMIN_PROFILE.username
   )
 }
 
@@ -110,11 +104,13 @@ function queryUserRoles(params = {}) {
   const pruned = pruneUserRoleAssignments(listUserRecords().map((user) => user.id))
   const state = pruned.state
   const page = Math.max(1, Number(params.page) || 1)
-  const pageSize = [10, 20, 50].includes(Number(params.pageSize))
-    ? Number(params.pageSize)
-    : 10
-  const name = String(params.name || '').trim().toLowerCase()
-  const account = String(params.account || '').trim().toLowerCase()
+  const pageSize = [10, 20, 50].includes(Number(params.pageSize)) ? Number(params.pageSize) : 10
+  const name = String(params.name || '')
+    .trim()
+    .toLowerCase()
+  const account = String(params.account || '')
+    .trim()
+    .toLowerCase()
   const status = params.status
   const roleId = String(params.roleId || '').trim()
 
@@ -150,9 +146,7 @@ function queryUserRoles(params = {}) {
 
 function queryRoleOptions() {
   const state = readRbacState()
-  const list = state.roles
-    .filter((role) => role.id !== SUPER_ADMIN_ROLE_ID)
-    .map(toRoleSummary)
+  const list = state.roles.filter((role) => role.id !== SUPER_ADMIN_ROLE_ID).map(toRoleSummary)
 
   return {
     list,
@@ -274,9 +268,7 @@ function queryUserPermissions(userId, config) {
       active: activeRoleIds.has(role.id)
     })),
     activeRoles: activeRoles.map(toRoleSummary),
-    disabledRoles: assignedRoles
-      .filter((role) => !activeRoleIds.has(role.id))
-      .map(toRoleSummary),
+    disabledRoles: assignedRoles.filter((role) => !activeRoleIds.has(role.id)).map(toRoleSummary),
     menuPermissions: getUserMenuPermissions(permissionUser, state),
     buttonPermissions: getUserButtonPermissions(permissionUser, state)
   }

@@ -24,17 +24,13 @@ function createDefaultSettings() {
 
 function normalizeName(value) {
   const name = String(value ?? '').trim()
-  return name.length >= 2 && name.length <= 30
-    ? name
-    : DEFAULT_SYSTEM_SETTINGS.systemName
+  return name.length >= 2 && name.length <= 30 ? name : DEFAULT_SYSTEM_SETTINGS.systemName
 }
 
 function normalizeDescription(value) {
   if (typeof value !== 'string') return DEFAULT_SYSTEM_SETTINGS.systemDescription
   const description = value.trim()
-  return description.length <= 200
-    ? description
-    : DEFAULT_SYSTEM_SETTINGS.systemDescription
+  return description.length <= 200 ? description : DEFAULT_SYSTEM_SETTINGS.systemDescription
 }
 
 function normalizeSettings(input) {
@@ -46,9 +42,7 @@ function normalizeSettings(input) {
     defaultPageSize: PAGE_SIZE_OPTIONS.includes(pageSize)
       ? pageSize
       : DEFAULT_SYSTEM_SETTINGS.defaultPageSize,
-    defaultStatisticsRange: STATISTICS_RANGE_VALUES.includes(
-      source.defaultStatisticsRange
-    )
+    defaultStatisticsRange: STATISTICS_RANGE_VALUES.includes(source.defaultStatisticsRange)
       ? source.defaultStatisticsRange
       : DEFAULT_SYSTEM_SETTINGS.defaultStatisticsRange
   }
@@ -111,10 +105,7 @@ export function saveSystemSettings(settings) {
   }
 
   try {
-    window.localStorage.setItem(
-      SYSTEM_SETTINGS_KEY,
-      JSON.stringify(validation.settings)
-    )
+    window.localStorage.setItem(SYSTEM_SETTINGS_KEY, JSON.stringify(validation.settings))
     return {
       success: true,
       settings: validation.settings,

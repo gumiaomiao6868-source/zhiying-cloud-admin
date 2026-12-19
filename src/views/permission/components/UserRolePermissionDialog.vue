@@ -151,11 +151,7 @@
         </section>
       </template>
 
-      <el-empty
-        v-else-if="!loading"
-        :image-size="80"
-        description="暂无权限数据"
-      />
+      <el-empty v-else-if="!loading" :image-size="80" description="暂无权限数据" />
     </div>
 
     <template #footer>

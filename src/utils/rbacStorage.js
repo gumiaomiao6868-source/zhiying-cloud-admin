@@ -143,7 +143,9 @@ function normalizeRole(role) {
   }
 
   const changed =
-    JSON.stringify(normalized) !== JSON.stringify(role) || menuResult.changed || buttonResult.changed
+    JSON.stringify(normalized) !== JSON.stringify(role) ||
+    menuResult.changed ||
+    buttonResult.changed
 
   return { role: normalized, changed }
 }
@@ -222,9 +224,7 @@ function normalizeUserRoles(value, roles) {
       new Set(
         roleIds.filter(
           (roleId) =>
-            typeof roleId === 'string' &&
-            roleId !== SUPER_ADMIN_ROLE_ID &&
-            validRoleIds.has(roleId)
+            typeof roleId === 'string' && roleId !== SUPER_ADMIN_ROLE_ID && validRoleIds.has(roleId)
         )
       )
     )
@@ -347,7 +347,9 @@ function normalizeState(input) {
   const versionChanged = input.version !== RBAC_SCHEMA_VERSION
 
   const reasons = [
-    versionChanged ? `数据版本 ${input.version ?? '缺失'} 与当前版本 ${RBAC_SCHEMA_VERSION} 不一致` : '',
+    versionChanged
+      ? `数据版本 ${input.version ?? '缺失'} 与当前版本 ${RBAC_SCHEMA_VERSION} 不一致`
+      : '',
     roleResult.reason,
     userRoleResult.reason,
     logResult.reason

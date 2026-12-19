@@ -75,9 +75,7 @@ watch(
 
 onBeforeUnmount(() => cancelAnimationFrame(frame))
 
-const displayValue = computed(
-  () => Math.round(animatedValue.value).toLocaleString('zh-CN')
-)
+const displayValue = computed(() => Math.round(animatedValue.value).toLocaleString('zh-CN'))
 </script>
 
 <style scoped lang="scss">

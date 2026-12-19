@@ -59,13 +59,7 @@ export const PAYMENT_METHODS = [
   { label: '余额支付', value: 'balance' }
 ]
 
-export const LOGISTICS_COMPANIES = [
-  '顺丰速运',
-  '中通快递',
-  '圆通速递',
-  '京东物流',
-  '韵达快递'
-]
+export const LOGISTICS_COMPANIES = ['顺丰速运', '中通快递', '圆通速递', '京东物流', '韵达快递']
 
 export const CANCEL_REASONS = [
   '超时未支付',

@@ -1,9 +1,6 @@
 import { LOG_ACTIONS, LOG_MODULES, LOG_RESULTS } from '../../constants/permission.js'
 import { recordOperationLog, getCurrentOperator } from '../../utils/operationLog.js'
-import {
-  authenticateAccount,
-  BUILT_IN_ADMIN_PROFILE
-} from '../../utils/rbacSession.js'
+import { authenticateAccount, BUILT_IN_ADMIN_PROFILE } from '../../utils/rbacSession.js'
 import { readRbacState } from '../../utils/rbacStorage.js'
 import { findUserByAccount } from './user'
 

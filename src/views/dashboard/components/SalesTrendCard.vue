@@ -19,12 +19,8 @@
     </header>
 
     <div class="chart-legend">
-      <span class="legend-item">
-        <i class="legend-line legend-line--primary"></i>销售额
-      </span>
-      <span class="legend-item">
-        <i class="legend-line legend-line--secondary"></i>订单量
-      </span>
+      <span class="legend-item"> <i class="legend-line legend-line--primary"></i>销售额 </span>
+      <span class="legend-item"> <i class="legend-line legend-line--secondary"></i>订单量 </span>
     </div>
 
     <BaseEChart :option="option" height="300px" />
@@ -40,7 +36,10 @@ import { getDefaultStatisticsRange } from '@/utils/systemSettings'
 const props = defineProps({
   trend: {
     type: Object,
-    default: () => ({ week: { dates: [], sales: [], orders: [] }, month: { dates: [], sales: [], orders: [] } })
+    default: () => ({
+      week: { dates: [], sales: [], orders: [] },
+      month: { dates: [], sales: [], orders: [] }
+    })
   }
 })
 
@@ -67,7 +66,9 @@ const option = computed(() => ({
     },
     formatter: (params) => {
       const [sales, orders] = params
-      const lines = [`<div style="font-size:12px;color:#93a1bd;margin-bottom:6px">${sales.axisValue}</div>`]
+      const lines = [
+        `<div style="font-size:12px;color:#93a1bd;margin-bottom:6px">${sales.axisValue}</div>`
+      ]
       if (sales) {
         lines.push(
           `<div style="display:flex;justify-content:space-between;gap:24px">
@@ -232,11 +233,7 @@ const option = computed(() => ({
   }
 
   &--secondary {
-    background: repeating-linear-gradient(
-      90deg,
-      #3fa9f5 0 4px,
-      transparent 4px 7px
-    );
+    background: repeating-linear-gradient(90deg, #3fa9f5 0 4px, transparent 4px 7px);
   }
 }
 

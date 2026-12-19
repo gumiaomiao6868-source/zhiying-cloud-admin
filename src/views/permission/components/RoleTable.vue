@@ -113,11 +113,7 @@
     </el-table-column>
 
     <template #empty>
-      <el-empty
-        v-if="!loading"
-        :image-size="90"
-        description="没有找到符合条件的角色"
-      >
+      <el-empty v-if="!loading" :image-size="90" description="没有找到符合条件的角色">
         <el-button v-if="hasFilters" @click="emit('reset-filters')">清空筛选条件</el-button>
       </el-empty>
     </template>
@@ -126,11 +122,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import {
-  ROLE_STATUS,
-  SUPER_ADMIN_ROLE_CODE,
-  SUPER_ADMIN_ROLE_ID
-} from '@/constants/permission'
+import { ROLE_STATUS, SUPER_ADMIN_ROLE_CODE, SUPER_ADMIN_ROLE_ID } from '@/constants/permission'
 import { hasAnyPermission } from '@/utils/permission'
 import { useRbacRevision } from '@/composables/useRbacRevision'
 import { formatDateTime } from '@/utils/format'

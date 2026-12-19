@@ -16,9 +16,7 @@ export function useOperationLog() {
     pageSize: getDefaultPageSize()
   })
 
-  const hasFilters = computed(() =>
-    Boolean(query.operator.trim() || query.module || query.result)
-  )
+  const hasFilters = computed(() => Boolean(query.operator.trim() || query.module || query.result))
 
   let requestSeq = 0
   let unsubscribeRbac = null

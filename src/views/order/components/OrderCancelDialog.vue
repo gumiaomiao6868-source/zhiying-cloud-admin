@@ -61,9 +61,7 @@
 
     <template #footer>
       <el-button :disabled="submitting" @click="visible = false">返回</el-button>
-      <el-button type="danger" :loading="submitting" @click="handleConfirm">
-        确认取消
-      </el-button>
+      <el-button type="danger" :loading="submitting" @click="handleConfirm"> 确认取消 </el-button>
     </template>
   </el-dialog>
 </template>

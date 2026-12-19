@@ -35,10 +35,7 @@
         </span>
         <span class="col-sales">{{ product.sales.toLocaleString('zh-CN') }}</span>
         <span class="col-revenue">{{ product.revenue.toLocaleString('zh-CN') }}</span>
-        <span
-          class="col-growth"
-          :class="product.growth >= 0 ? 'is-up' : 'is-down'"
-        >
+        <span class="col-growth" :class="product.growth >= 0 ? 'is-up' : 'is-down'">
           {{ product.growth >= 0 ? '+' : '' }}{{ product.growth }}%
         </span>
       </div>
@@ -56,8 +53,8 @@ const props = defineProps({
   }
 })
 
-const maxSales = computed(() =>
-  props.products.reduce((max, item) => Math.max(max, item.sales), 0) || 1
+const maxSales = computed(
+  () => props.products.reduce((max, item) => Math.max(max, item.sales), 0) || 1
 )
 
 function barWidth(sales) {

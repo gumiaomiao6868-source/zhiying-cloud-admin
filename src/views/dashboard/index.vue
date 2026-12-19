@@ -1,6 +1,9 @@
 <template>
   <div class="page-container dashboard">
-    <PageHeader :title="`${greeting}，${userName}`" :subtitle="`${dateLabel} · 平台核心经营数据概览`">
+    <PageHeader
+      :title="`${greeting}，${userName}`"
+      :subtitle="`${dateLabel} · 平台核心经营数据概览`"
+    >
       <template #actions>
         <span class="sync-state">
           <i></i>
@@ -53,7 +56,7 @@
       </div>
 
       <p class="dashboard__note">
-        当前展示为模拟数据，用于验证统计看板布局与图表交互，接入后端后将实时更新。
+        当前看板由本地模拟用户、商品与订单数据聚合计算，清理浏览器数据后将恢复初始演示数据。
       </p>
     </div>
   </div>

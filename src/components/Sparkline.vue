@@ -41,7 +41,9 @@ const coords = computed(() => {
 })
 
 const linePath = computed(() =>
-  coords.value.map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(2)},${y.toFixed(2)}`).join(' ')
+  coords.value
+    .map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(2)},${y.toFixed(2)}`)
+    .join(' ')
 )
 
 const areaPath = computed(() => `${linePath.value} L100,32 L0,32 Z`)

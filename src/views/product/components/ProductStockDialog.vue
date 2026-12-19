@@ -60,9 +60,7 @@
 
     <template #footer>
       <el-button :disabled="submitting" @click="visible = false">取消</el-button>
-      <el-button type="primary" :loading="submitting" @click="handleConfirm">
-        保存库存
-      </el-button>
+      <el-button type="primary" :loading="submitting" @click="handleConfirm"> 保存库存 </el-button>
     </template>
   </el-dialog>
 </template>
@@ -89,9 +87,7 @@ const visible = computed({
 const stock = ref(0)
 const errorText = ref('')
 
-const stockState = computed(() =>
-  getStockState(Number(stock.value) || 0, props.threshold)
-)
+const stockState = computed(() => getStockState(Number(stock.value) || 0, props.threshold))
 
 function resetState() {
   stock.value = Number(props.product?.stock) || 0

@@ -15,9 +15,7 @@
               {{ getOrderStatusLabel(order.status) }}
             </el-tag>
           </div>
-          <p>
-            下单时间 {{ formatDateTime(order.createdAt) }} · 订单 ID {{ order.id }}
-          </p>
+          <p>下单时间 {{ formatDateTime(order.createdAt) }} · 订单 ID {{ order.id }}</p>
         </div>
         <div class="detail-profile__amount">
           <span>实付金额</span>
@@ -263,14 +261,7 @@ const props = defineProps({
   actionLoading: { type: Boolean, default: false }
 })
 
-const emit = defineEmits([
-  'update:modelValue',
-  'pay',
-  'ship',
-  'complete',
-  'cancel',
-  'refund'
-])
+const emit = defineEmits(['update:modelValue', 'pay', 'ship', 'complete', 'cancel', 'refund'])
 
 const visible = computed({
   get: () => props.modelValue,

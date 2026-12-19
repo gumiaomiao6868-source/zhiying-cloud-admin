@@ -27,9 +27,7 @@
 
     <template #footer>
       <el-button :disabled="submitting" @click="visible = false">取消</el-button>
-      <el-button type="primary" :loading="submitting" @click="handleConfirm">
-        保存权限
-      </el-button>
+      <el-button type="primary" :loading="submitting" @click="handleConfirm"> 保存权限 </el-button>
     </template>
   </el-dialog>
 </template>
@@ -70,10 +68,7 @@ function handleClosed() {
 function handleConfirm() {
   if (props.submitting) return
 
-  const validation = validateRolePermissions(
-    menuPermissions.value,
-    buttonPermissions.value
-  )
+  const validation = validateRolePermissions(menuPermissions.value, buttonPermissions.value)
   if (!validation.valid) {
     ElMessage.error(validation.message)
     return

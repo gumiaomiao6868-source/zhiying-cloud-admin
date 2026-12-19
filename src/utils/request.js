@@ -27,8 +27,7 @@ service.interceptors.response.use(
   (response) => response.data,
   (error) => {
     const status = error.response?.status
-    const message =
-      error.response?.data?.message || error.message || '网络请求异常，请稍后重试'
+    const message = error.response?.data?.message || error.message || '网络请求异常，请稍后重试'
 
     const requestUrl = error.config?.url || error.response?.config?.url || ''
     const isLoginRequest = requestUrl.includes('/auth/login')

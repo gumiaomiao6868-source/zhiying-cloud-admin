@@ -89,12 +89,7 @@
         </div>
       </header>
 
-      <el-table
-        v-loading="loading"
-        :data="list"
-        row-key="id"
-        class="user-table"
-      >
+      <el-table v-loading="loading" :data="list" row-key="id" class="user-table">
         <el-table-column label="用户" min-width="196">
           <template #default="{ row }">
             <div class="user-cell">
@@ -115,12 +110,7 @@
 
         <el-table-column prop="phone" label="手机号码" min-width="134" />
 
-        <el-table-column
-          prop="email"
-          label="用户邮箱"
-          min-width="192"
-          show-overflow-tooltip
-        />
+        <el-table-column prop="email" label="用户邮箱" min-width="192" show-overflow-tooltip />
 
         <el-table-column label="注册时间" min-width="168">
           <template #default="{ row }">
@@ -144,18 +134,20 @@
 
         <el-table-column v-if="hasUserActions" label="操作" width="188" fixed="right">
           <template #default="{ row }">
-            <el-button v-permission="'user:view'" link type="primary" @click="openDetail(row)">查看详情</el-button>
-            <el-button v-permission="'user:edit'" link type="primary" @click="openEdit(row)">编辑</el-button>
-            <el-button v-permission="'user:delete'" link type="danger" @click="removeUser(row)">删除</el-button>
+            <el-button v-permission="'user:view'" link type="primary" @click="openDetail(row)"
+              >查看详情</el-button
+            >
+            <el-button v-permission="'user:edit'" link type="primary" @click="openEdit(row)"
+              >编辑</el-button
+            >
+            <el-button v-permission="'user:delete'" link type="danger" @click="removeUser(row)"
+              >删除</el-button
+            >
           </template>
         </el-table-column>
 
         <template #empty>
-          <el-empty
-            v-if="!loading"
-            :image-size="90"
-            description="没有找到符合条件的用户"
-          >
+          <el-empty v-if="!loading" :image-size="90" description="没有找到符合条件的用户">
             <el-button v-if="hasFilters" @click="handleReset">清空筛选条件</el-button>
           </el-empty>
         </template>
@@ -182,11 +174,7 @@
       @submit="handleFormSubmit"
     />
 
-    <UserDetailDialog
-      v-model="detailVisible"
-      :user="detailUser"
-      @edit="handleEditFromDetail"
-    />
+    <UserDetailDialog v-model="detailVisible" :user="detailUser" @edit="handleEditFromDetail" />
   </div>
 </template>
 

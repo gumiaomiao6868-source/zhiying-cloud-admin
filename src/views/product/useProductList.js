@@ -9,10 +9,7 @@ import {
   updateProductStatus,
   updateProductStock
 } from '@/api/product'
-import {
-  LOW_STOCK_THRESHOLD,
-  PRODUCT_STATUS
-} from '@/constants/product'
+import { LOW_STOCK_THRESHOLD, PRODUCT_STATUS } from '@/constants/product'
 import { ensurePermission } from '@/utils/permissionGuard'
 import { getDefaultPageSize } from '@/utils/systemSettings'
 
@@ -44,9 +41,7 @@ export function useProductList() {
     pageSize: getDefaultPageSize()
   })
 
-  const hasFilters = computed(() =>
-    Boolean(query.name.trim() || query.category || query.status)
-  )
+  const hasFilters = computed(() => Boolean(query.name.trim() || query.category || query.status))
 
   let requestSeq = 0
 
@@ -133,9 +128,7 @@ export function useProductList() {
     statusUpdatingId.value = row.id
     try {
       await updateProductStatus(row.id, nextStatus)
-      ElMessage.success(
-        nextStatus === PRODUCT_STATUS.ON_SALE ? '商品已上架' : '商品已下架'
-      )
+      ElMessage.success(nextStatus === PRODUCT_STATUS.ON_SALE ? '商品已上架' : '商品已下架')
       await fetchList()
     } catch {
       // 错误提示由请求拦截器统一处理

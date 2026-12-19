@@ -2,11 +2,7 @@
   <nav class="breadcrumb" aria-label="面包屑导航">
     <template v-for="(item, index) in items" :key="item.path">
       <span v-if="index > 0" class="separator">/</span>
-      <router-link
-        v-if="index < items.length - 1"
-        :to="item.path"
-        class="crumb is-link"
-      >
+      <router-link v-if="index < items.length - 1" :to="item.path" class="crumb is-link">
         {{ item.title }}
       </router-link>
       <span v-else class="crumb is-current">{{ item.title }}</span>

@@ -19,11 +19,7 @@
       </span>
     </div>
 
-    <ProductFilters
-      :filters="filters"
-      @search="handleFilterSearch"
-      @reset="handleFilterReset"
-    />
+    <ProductFilters :filters="filters" @search="handleFilterSearch" @reset="handleFilterReset" />
 
     <section class="table-panel card-panel">
       <header class="table-panel__head">

@@ -40,9 +40,7 @@ export function getAssignedRoleIds(state, userId) {
   if (!Array.isArray(assignment)) return []
   return Array.from(
     new Set(
-      assignment.filter(
-        (roleId) => typeof roleId === 'string' && roleId !== SUPER_ADMIN_ROLE_ID
-      )
+      assignment.filter((roleId) => typeof roleId === 'string' && roleId !== SUPER_ADMIN_ROLE_ID)
     )
   )
 }
@@ -50,9 +48,7 @@ export function getAssignedRoleIds(state, userId) {
 export function getEnabledRoles(state, roleIds = []) {
   const ids = new Set(Array.isArray(roleIds) ? roleIds : [])
   if (!state || !Array.isArray(state.roles)) return []
-  return state.roles.filter(
-    (role) => ids.has(role.id) && role.status === ROLE_STATUS.ENABLED
-  )
+  return state.roles.filter((role) => ids.has(role.id) && role.status === ROLE_STATUS.ENABLED)
 }
 
 export function getActiveRolesForUser(user, state) {
@@ -100,7 +96,9 @@ export function buildOrdinaryUserSession(user, state) {
 }
 
 export function authenticateAccount({ username, password, state, findUser }) {
-  const account = String(username || '').trim().toLowerCase()
+  const account = String(username || '')
+    .trim()
+    .toLowerCase()
 
   if (!account || !password) {
     return failure('请输入账号和密码')

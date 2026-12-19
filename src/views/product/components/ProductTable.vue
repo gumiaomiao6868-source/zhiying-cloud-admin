@@ -58,12 +58,7 @@
 
     <el-table-column label="商品状态" width="88" align="center">
       <template #default="{ row }">
-        <el-tag
-          class="status-tag"
-          :type="getStatusType(row.status)"
-          effect="light"
-          round
-        >
+        <el-tag class="status-tag" :type="getStatusType(row.status)" effect="light" round>
           {{ getStatusLabel(row.status) }}
         </el-tag>
       </template>
@@ -78,9 +73,15 @@
     <el-table-column v-if="hasProductActions" label="操作" width="244" fixed="right">
       <template #default="{ row }">
         <div class="row-actions">
-          <el-button v-permission="'product:view'" link type="primary" @click="emit('detail', row)">查看详情</el-button>
-          <el-button v-permission="'product:edit'" link type="primary" @click="emit('edit', row)">编辑</el-button>
-          <el-button v-permission="'product:stock'" link type="primary" @click="emit('stock', row)">库存</el-button>
+          <el-button v-permission="'product:view'" link type="primary" @click="emit('detail', row)"
+            >查看详情</el-button
+          >
+          <el-button v-permission="'product:edit'" link type="primary" @click="emit('edit', row)"
+            >编辑</el-button
+          >
+          <el-button v-permission="'product:stock'" link type="primary" @click="emit('stock', row)"
+            >库存</el-button
+          >
           <el-button
             v-permission="'product:status'"
             link
@@ -90,17 +91,15 @@
           >
             {{ row.status === PRODUCT_STATUS.ON_SALE ? '下架' : '上架' }}
           </el-button>
-          <el-button v-permission="'product:delete'" link type="danger" @click="emit('remove', row)">删除</el-button>
+          <el-button v-permission="'product:delete'" link type="danger" @click="emit('remove', row)"
+            >删除</el-button
+          >
         </div>
       </template>
     </el-table-column>
 
     <template #empty>
-      <el-empty
-        v-if="!loading"
-        :image-size="90"
-        description="没有找到符合条件的商品"
-      >
+      <el-empty v-if="!loading" :image-size="90" description="没有找到符合条件的商品">
         <el-button v-if="hasFilters" @click="emit('reset-filters')">清空筛选条件</el-button>
       </el-empty>
     </template>

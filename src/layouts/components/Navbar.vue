@@ -1,7 +1,12 @@
 <template>
   <header class="navbar">
     <div class="navbar__left">
-      <button class="icon-btn" type="button" aria-label="折叠侧边栏" @click="$emit('toggle-sidebar')">
+      <button
+        class="icon-btn"
+        type="button"
+        aria-label="折叠侧边栏"
+        @click="$emit('toggle-sidebar')"
+      >
         <el-icon :size="19">
           <Expand v-if="collapsed" />
           <Fold v-else />
@@ -31,7 +36,12 @@
         <div class="notice-panel">
           <div class="notice-panel__head">
             <strong>消息通知</strong>
-            <button v-if="unreadCount > 0" class="notice-read-all" type="button" @click="markAllRead">
+            <button
+              v-if="unreadCount > 0"
+              class="notice-read-all"
+              type="button"
+              @click="markAllRead"
+            >
               全部已读
             </button>
           </div>

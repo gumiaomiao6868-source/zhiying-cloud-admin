@@ -21,12 +21,7 @@
       <el-row :gutter="16">
         <el-col :xs="24" :sm="12">
           <el-form-item label="商品名称" prop="name">
-            <el-input
-              v-model="form.name"
-              placeholder="请输入商品名称"
-              maxlength="50"
-              clearable
-            />
+            <el-input v-model="form.name" placeholder="请输入商品名称" maxlength="50" clearable />
           </el-form-item>
         </el-col>
 
@@ -44,11 +39,7 @@
 
         <el-col :xs="24" :sm="isEdit ? 8 : 12">
           <el-form-item label="商品分类" prop="category">
-            <el-select
-              v-model="form.category"
-              placeholder="请选择商品分类"
-              class="full-width"
-            >
+            <el-select v-model="form.category" placeholder="请选择商品分类" class="full-width">
               <el-option
                 v-for="category in PRODUCT_CATEGORIES"
                 :key="category"
@@ -61,11 +52,7 @@
 
         <el-col :xs="24" :sm="isEdit ? 8 : 12">
           <el-form-item label="商品状态" prop="status">
-            <el-radio-group
-              v-model="form.status"
-              class="status-group"
-              :disabled="!canEditStatus"
-            >
+            <el-radio-group v-model="form.status" class="status-group" :disabled="!canEditStatus">
               <el-radio
                 v-for="option in PRODUCT_STATUS_OPTIONS"
                 :key="option.value"
@@ -129,9 +116,7 @@
               placeholder="请输入库存"
               :disabled="!canEditStock"
             />
-            <p v-if="isEdit && !canEditStock" class="field-hint">
-              当前账号没有调整库存的权限。
-            </p>
+            <p v-if="isEdit && !canEditStock" class="field-hint">当前账号没有调整库存的权限。</p>
           </el-form-item>
         </el-col>
 
@@ -188,9 +173,7 @@
 
     <template #footer>
       <el-button :disabled="submitting" @click="visible = false">取消</el-button>
-      <el-button type="primary" :loading="submitting" @click="handleConfirm">
-        保存
-      </el-button>
+      <el-button type="primary" :loading="submitting" @click="handleConfirm"> 保存 </el-button>
     </template>
   </el-dialog>
 </template>
@@ -199,11 +182,7 @@
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { checkProductCode } from '@/api/product'
-import {
-  PRODUCT_CATEGORIES,
-  PRODUCT_STATUS,
-  PRODUCT_STATUS_OPTIONS
-} from '@/constants/product'
+import { PRODUCT_CATEGORIES, PRODUCT_STATUS, PRODUCT_STATUS_OPTIONS } from '@/constants/product'
 import { hasPermission } from '@/utils/permission'
 import { compressImage, validateImageFile } from '../image'
 import ProductImage from './ProductImage.vue'
@@ -298,9 +277,7 @@ const rules = computed(() => ({
   category: [{ required: true, message: '请选择商品分类', trigger: 'change' }],
   image: [{ required: true, message: '请上传商品主图', trigger: 'change' }],
   price: [{ required: true, validator: positivePriceRule('商品售价'), trigger: 'blur' }],
-  originalPrice: [
-    { required: true, validator: positivePriceRule('商品原价'), trigger: 'blur' }
-  ],
+  originalPrice: [{ required: true, validator: positivePriceRule('商品原价'), trigger: 'blur' }],
   stock: [
     { required: true, message: '请输入商品库存', trigger: 'blur' },
     {

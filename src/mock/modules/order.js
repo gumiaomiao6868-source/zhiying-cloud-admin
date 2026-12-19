@@ -7,6 +7,7 @@ import {
   REFUND_REASONS,
   REFUNDABLE_ORDER_STATUSES
 } from '@/constants/order'
+import { deductOrderStock, restoreOrderStock } from './product'
 
 const STORAGE_KEY = 'zhiying:order-records'
 const CORRUPT_BACKUP_KEY = `${STORAGE_KEY}:corrupt-backup`
@@ -261,7 +262,8 @@ function createStatusPlan() {
   return plan
 }
 
-const DATE_BASE = new Date(2025, 11, 5, 10, 30, 0)
+const DATE_BASE = new Date()
+DATE_BASE.setHours(10, 30, 0, 0)
 const MINUTE = 60 * 1000
 const HOUR = 60 * MINUTE
 
@@ -279,15 +281,12 @@ function createSeedOrders() {
 
   return statusPlan.map((status, index) => {
     const user = USER_SNAPSHOTS[(index * 7) % USER_SNAPSHOTS.length]
-    const createdAt = new Date(
-      DATE_BASE.getTime() - (index * 17 + (index % 4) * 5) * HOUR
-    )
+    const createdAt = new Date(DATE_BASE.getTime() - (index * 17 + (index % 4) * 5) * HOUR)
 
     const itemCount = 1 + (index % 3)
     const items = []
     for (let offset = 0; offset < itemCount; offset += 1) {
-      const product =
-        PRODUCT_SNAPSHOTS[(index * 4 + offset * 5) % PRODUCT_SNAPSHOTS.length]
+      const product = PRODUCT_SNAPSHOTS[(index * 4 + offset * 5) % PRODUCT_SNAPSHOTS.length]
       if (items.some((item) => item.productId === product.id)) continue
       const quantity = 1 + ((index + offset) % 3)
       items.push({
@@ -316,8 +315,7 @@ function createSeedOrders() {
     const shippedAt = hasLogistics ? addTime(new Date(paidAt), 5 * HOUR) : null
     const completedAt =
       status === ORDER_STATUS.COMPLETED ? addTime(new Date(shippedAt), 52 * HOUR) : null
-    const cancelledAt =
-      status === ORDER_STATUS.CANCELLED ? addTime(createdAt, 25 * MINUTE) : null
+    const cancelledAt = status === ORDER_STATUS.CANCELLED ? addTime(createdAt, 25 * MINUTE) : null
     const refundedAt =
       status === ORDER_STATUS.REFUNDED ? addTime(new Date(shippedAt), 30 * HOUR) : null
 
@@ -357,14 +355,10 @@ function createSeedOrders() {
       completedAt,
       cancelledAt,
       cancelReason:
-        status === ORDER_STATUS.CANCELLED
-          ? `${CANCEL_REASONS[index % CANCEL_REASONS.length]}`
-          : '',
+        status === ORDER_STATUS.CANCELLED ? `${CANCEL_REASONS[index % CANCEL_REASONS.length]}` : '',
       refundedAt,
       refundReason:
-        status === ORDER_STATUS.REFUNDED
-          ? `${REFUND_REASONS[index % REFUND_REASONS.length]}`
-          : '',
+        status === ORDER_STATUS.REFUNDED ? `${REFUND_REASONS[index % REFUND_REASONS.length]}` : '',
       refundAmount: status === ORDER_STATUS.REFUNDED ? payAmount : 0,
       updatedAt:
         refundedAt || completedAt || shippedAt || cancelledAt || paidAt || createdAt.toISOString()
@@ -446,8 +440,7 @@ function backupRawRecords(raw, reason, invalidCount) {
 
 function recordCorruptData(raw, reason, invalidCount, message) {
   const backupKey = backupRawRecords(raw, reason, invalidCount)
-  const countText =
-    invalidCount === null ? '非法记录数量未知' : `非法记录 ${invalidCount} 条`
+  const countText = invalidCount === null ? '非法记录数量未知' : `非法记录 ${invalidCount} 条`
 
   if (backupKey) {
     shouldPersistStoredOrders = true
@@ -524,11 +517,7 @@ const orders = storedOrders || createSeedOrders()
 function ensurePendingCorruptBackup() {
   if (pendingCorruptRaw === null) return true
 
-  const backupKey = backupRawRecords(
-    pendingCorruptRaw,
-    '写入前补充备份',
-    pendingCorruptCount
-  )
+  const backupKey = backupRawRecords(pendingCorruptRaw, '写入前补充备份', pendingCorruptCount)
   const countText =
     pendingCorruptCount === null ? '非法记录数量未知' : `非法记录 ${pendingCorruptCount} 条`
 
@@ -572,17 +561,18 @@ function toPublicOrder(order) {
   return JSON.parse(JSON.stringify(order))
 }
 
+export function listOrderRecords() {
+  return orders.map(toPublicOrder)
+}
+
 function findOrder(id) {
   return orders.find((order) => order.id === id)
 }
 
 function buildStats() {
-  const countByStatus = (status) =>
-    orders.filter((order) => order.status === status).length
+  const countByStatus = (status) => orders.filter((order) => order.status === status).length
 
-  const paidOrders = orders.filter((order) =>
-    PAID_ORDER_STATUSES.includes(order.status)
-  )
+  const paidOrders = orders.filter((order) => PAID_ORDER_STATUSES.includes(order.status))
   const sales = paidOrders.reduce((sum, order) => sum + order.payAmount, 0)
 
   return {
@@ -600,10 +590,10 @@ function buildStats() {
 
 function queryOrders(params = {}) {
   const page = Math.max(1, Number(params.page) || 1)
-  const pageSize = [10, 20, 50].includes(Number(params.pageSize))
-    ? Number(params.pageSize)
-    : 10
-  const keyword = String(params.keyword || '').trim().toLowerCase()
+  const pageSize = [10, 20, 50].includes(Number(params.pageSize)) ? Number(params.pageSize) : 10
+  const keyword = String(params.keyword || '')
+    .trim()
+    .toLowerCase()
   const status = params.status
   const startDate = params.startDate ? new Date(`${params.startDate}T00:00:00`) : null
   const endDate = params.endDate ? new Date(`${params.endDate}T23:59:59.999`) : null
@@ -649,6 +639,7 @@ function confirmPaymentRecord(id, config) {
     fail(config, '当前订单状态不支持确认收款')
   }
 
+  deductOrderStock(order.items, config)
   const now = new Date().toISOString()
   order.status = ORDER_STATUS.PENDING_SHIPMENT
   order.paidAt = now
@@ -737,6 +728,7 @@ function refundOrderRecord(id, body, config) {
   const remark = String(body.remark || '').trim()
   if (remark.length > 100) fail(config, '退款说明不能超过 100 个字符')
 
+  restoreOrderStock(order.items, config)
   const now = new Date().toISOString()
   order.status = ORDER_STATUS.REFUNDED
   order.refundedAt = now
@@ -762,9 +754,7 @@ export function handleOrderMock({ method, url, params, body, config }) {
     return resetOrderRecords()
   }
 
-  const actionMatch = url.match(
-    /^\/orders\/([\w-]+)\/(pay|ship|complete|cancel|refund)$/
-  )
+  const actionMatch = url.match(/^\/orders\/([\w-]+)\/(pay|ship|complete|cancel|refund)$/)
   if (actionMatch && (method === 'patch' || method === 'put')) {
     const [, id, action] = actionMatch
     if (action === 'pay') return confirmPaymentRecord(id, config)

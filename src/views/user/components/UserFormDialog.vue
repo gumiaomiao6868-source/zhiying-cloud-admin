@@ -20,12 +20,7 @@
       <el-row :gutter="16">
         <el-col :xs="24" :sm="12">
           <el-form-item label="用户姓名" prop="name">
-            <el-input
-              v-model="form.name"
-              placeholder="请输入用户姓名"
-              maxlength="20"
-              clearable
-            />
+            <el-input v-model="form.name" placeholder="请输入用户姓名" maxlength="20" clearable />
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="12">
@@ -52,12 +47,7 @@
         </el-col>
         <el-col :xs="24" :sm="12">
           <el-form-item label="邮箱" prop="email">
-            <el-input
-              v-model="form.email"
-              placeholder="请输入常用邮箱"
-              maxlength="60"
-              clearable
-            />
+            <el-input v-model="form.email" placeholder="请输入常用邮箱" maxlength="60" clearable />
           </el-form-item>
         </el-col>
 
@@ -92,9 +82,7 @@
 
     <template #footer>
       <el-button :disabled="submitting" @click="visible = false">取消</el-button>
-      <el-button type="primary" :loading="submitting" @click="handleConfirm">
-        保存
-      </el-button>
+      <el-button type="primary" :loading="submitting" @click="handleConfirm"> 保存 </el-button>
     </template>
   </el-dialog>
 </template>

@@ -43,9 +43,7 @@ export function useOrderList() {
   })
 
   const hasFilters = computed(() =>
-    Boolean(
-      query.keyword.trim() || query.status || query.startDate || query.endDate
-    )
+    Boolean(query.keyword.trim() || query.status || query.startDate || query.endDate)
   )
   const submitting = computed(() => Boolean(actionLoadingId.value))
 

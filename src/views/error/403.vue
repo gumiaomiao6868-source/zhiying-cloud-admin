@@ -13,13 +13,7 @@
           返回首页
         </el-button>
         <el-button size="large" @click="router.back()">返回上一页</el-button>
-        <el-button
-          type="danger"
-          plain
-          size="large"
-          :loading="loggingOut"
-          @click="handleLogout"
-        >
+        <el-button type="danger" plain size="large" :loading="loggingOut" @click="handleLogout">
           <el-icon><SwitchButton /></el-icon>
           退出登录
         </el-button>

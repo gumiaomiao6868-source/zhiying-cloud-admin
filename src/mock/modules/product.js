@@ -1,8 +1,4 @@
-import {
-  LOW_STOCK_THRESHOLD,
-  PRODUCT_CATEGORIES,
-  PRODUCT_STATUS
-} from '@/constants/product'
+import { LOW_STOCK_THRESHOLD, PRODUCT_CATEGORIES, PRODUCT_STATUS } from '@/constants/product'
 import { hasPermission } from '@/utils/permission'
 
 const STORAGE_KEY = 'zhiying:product-records'
@@ -13,42 +9,357 @@ let pendingCorruptCount = null
 let shouldPersistStoredProducts = false
 
 const seedProducts = [
-  ['无线蓝牙降噪耳机 Air Pro', '数码配件', '/products/headphones.svg', 399, 499, 128, 'on_sale', '2025-12-01T10:15:00'],
-  ['便携蓝牙音箱 Mini Boom', '数码配件', '/products/speaker.svg', 199, 259, 6, 'on_sale', '2025-11-28T14:32:00'],
-  ['65W 氮化镓快充充电器', '数码配件', '/products/box.svg', 129, 159, 320, 'on_sale', '2025-11-22T09:40:00'],
-  ['高清降噪入耳式耳机 Lite', '数码配件', '/products/headphones.svg', 89, 119, 0, 'off_sale', '2025-11-15T16:20:00'],
-  ['磁吸无线充电宝 10000mAh', '数码配件', '/products/box.svg', 169, 219, 45, 'on_sale', '2025-11-08T11:05:00'],
-  ['Type-C 多功能拓展坞 8 合 1', '数码配件', '/products/speaker.svg', 249, 299, 9, 'on_sale', '2025-10-30T13:18:00'],
-  ['智能运动手环 Pro 5', '智能穿戴', '/products/band.svg', 249, 299, 86, 'on_sale', '2025-11-26T09:12:00'],
-  ['城市智能手表 S2', '智能穿戴', '/products/watch.svg', 1099, 1299, 32, 'on_sale', '2025-11-19T15:48:00'],
-  ['儿童定位电话手表 K3', '智能穿戴', '/products/watch.svg', 599, 699, 4, 'on_sale', '2025-11-10T10:26:00'],
-  ['轻盈睡眠监测指环', '智能穿戴', '/products/band.svg', 799, 899, 0, 'off_sale', '2025-10-28T17:33:00'],
-  ['户外运动手表 GT', '智能穿戴', '/products/watch.svg', 1599, 1899, 18, 'on_sale', '2025-10-17T08:55:00'],
-  ['智能手环青春版', '智能穿戴', '/products/band.svg', 149, 199, 210, 'on_sale', '2025-10-06T14:07:00'],
-  ['机械键盘 K87 三模版', '电脑外设', '/products/keyboard.svg', 329, 399, 54, 'on_sale', '2025-11-24T11:22:00'],
-  ['轻量化无线游戏鼠标 M6', '电脑外设', '/products/mouse.svg', 199, 249, 7, 'on_sale', '2025-11-13T16:41:00'],
-  ['27 英寸 2K 显示器 Pro', '电脑外设', '/products/keyboard.svg', 1499, 1799, 12, 'on_sale', '2025-11-02T09:30:00'],
-  ['人体工学垂直鼠标', '电脑外设', '/products/mouse.svg', 159, 199, 32, 'off_sale', '2025-10-21T13:56:00'],
-  ['75% 客制化机械键盘', '电脑外设', '/products/keyboard.svg', 499, 599, 26, 'on_sale', '2025-10-11T10:44:00'],
-  ['4K 高清网络摄像头', '电脑外设', '/products/camera.svg', 399, 499, 63, 'on_sale', '2025-09-29T15:19:00'],
-  ['智能空气炸锅 4.5L', '家用电器', '/products/airfryer.svg', 299, 399, 74, 'on_sale', '2025-11-27T08:46:00'],
-  ['便携无线榨汁杯', '家用电器', '/products/blender.svg', 99, 129, 140, 'on_sale', '2025-11-17T12:35:00'],
-  ['家用静音破壁机', '家用电器', '/products/blender.svg', 599, 799, 5, 'on_sale', '2025-11-05T17:12:00'],
-  ['手持无线吸尘器 V8', '家用电器', '/products/box.svg', 899, 1099, 21, 'on_sale', '2025-10-24T09:58:00'],
-  ['智能电热水壶 1.7L', '家用电器', '/products/kettle.svg', 129, 169, 48, 'off_sale', '2025-10-14T14:23:00'],
-  ['多功能料理锅', '家用电器', '/products/airfryer.svg', 459, 599, 37, 'on_sale', '2025-10-02T11:37:00'],
-  ['护眼智能台灯 Pro', '家居生活', '/products/lamp.svg', 199, 259, 93, 'on_sale', '2025-11-25T16:05:00'],
-  ['北欧陶瓷保温杯 500ml', '家居生活', '/products/kettle.svg', 79, 99, 8, 'on_sale', '2025-11-14T10:49:00'],
+  [
+    '无线蓝牙降噪耳机 Air Pro',
+    '数码配件',
+    '/products/headphones.svg',
+    399,
+    499,
+    128,
+    'on_sale',
+    '2025-12-01T10:15:00'
+  ],
+  [
+    '便携蓝牙音箱 Mini Boom',
+    '数码配件',
+    '/products/speaker.svg',
+    199,
+    259,
+    6,
+    'on_sale',
+    '2025-11-28T14:32:00'
+  ],
+  [
+    '65W 氮化镓快充充电器',
+    '数码配件',
+    '/products/box.svg',
+    129,
+    159,
+    320,
+    'on_sale',
+    '2025-11-22T09:40:00'
+  ],
+  [
+    '高清降噪入耳式耳机 Lite',
+    '数码配件',
+    '/products/headphones.svg',
+    89,
+    119,
+    0,
+    'off_sale',
+    '2025-11-15T16:20:00'
+  ],
+  [
+    '磁吸无线充电宝 10000mAh',
+    '数码配件',
+    '/products/box.svg',
+    169,
+    219,
+    45,
+    'on_sale',
+    '2025-11-08T11:05:00'
+  ],
+  [
+    'Type-C 多功能拓展坞 8 合 1',
+    '数码配件',
+    '/products/speaker.svg',
+    249,
+    299,
+    9,
+    'on_sale',
+    '2025-10-30T13:18:00'
+  ],
+  [
+    '智能运动手环 Pro 5',
+    '智能穿戴',
+    '/products/band.svg',
+    249,
+    299,
+    86,
+    'on_sale',
+    '2025-11-26T09:12:00'
+  ],
+  [
+    '城市智能手表 S2',
+    '智能穿戴',
+    '/products/watch.svg',
+    1099,
+    1299,
+    32,
+    'on_sale',
+    '2025-11-19T15:48:00'
+  ],
+  [
+    '儿童定位电话手表 K3',
+    '智能穿戴',
+    '/products/watch.svg',
+    599,
+    699,
+    4,
+    'on_sale',
+    '2025-11-10T10:26:00'
+  ],
+  [
+    '轻盈睡眠监测指环',
+    '智能穿戴',
+    '/products/band.svg',
+    799,
+    899,
+    0,
+    'off_sale',
+    '2025-10-28T17:33:00'
+  ],
+  [
+    '户外运动手表 GT',
+    '智能穿戴',
+    '/products/watch.svg',
+    1599,
+    1899,
+    18,
+    'on_sale',
+    '2025-10-17T08:55:00'
+  ],
+  [
+    '智能手环青春版',
+    '智能穿戴',
+    '/products/band.svg',
+    149,
+    199,
+    210,
+    'on_sale',
+    '2025-10-06T14:07:00'
+  ],
+  [
+    '机械键盘 K87 三模版',
+    '电脑外设',
+    '/products/keyboard.svg',
+    329,
+    399,
+    54,
+    'on_sale',
+    '2025-11-24T11:22:00'
+  ],
+  [
+    '轻量化无线游戏鼠标 M6',
+    '电脑外设',
+    '/products/mouse.svg',
+    199,
+    249,
+    7,
+    'on_sale',
+    '2025-11-13T16:41:00'
+  ],
+  [
+    '27 英寸 2K 显示器 Pro',
+    '电脑外设',
+    '/products/keyboard.svg',
+    1499,
+    1799,
+    12,
+    'on_sale',
+    '2025-11-02T09:30:00'
+  ],
+  [
+    '人体工学垂直鼠标',
+    '电脑外设',
+    '/products/mouse.svg',
+    159,
+    199,
+    32,
+    'off_sale',
+    '2025-10-21T13:56:00'
+  ],
+  [
+    '75% 客制化机械键盘',
+    '电脑外设',
+    '/products/keyboard.svg',
+    499,
+    599,
+    26,
+    'on_sale',
+    '2025-10-11T10:44:00'
+  ],
+  [
+    '4K 高清网络摄像头',
+    '电脑外设',
+    '/products/camera.svg',
+    399,
+    499,
+    63,
+    'on_sale',
+    '2025-09-29T15:19:00'
+  ],
+  [
+    '智能空气炸锅 4.5L',
+    '家用电器',
+    '/products/airfryer.svg',
+    299,
+    399,
+    74,
+    'on_sale',
+    '2025-11-27T08:46:00'
+  ],
+  [
+    '便携无线榨汁杯',
+    '家用电器',
+    '/products/blender.svg',
+    99,
+    129,
+    140,
+    'on_sale',
+    '2025-11-17T12:35:00'
+  ],
+  [
+    '家用静音破壁机',
+    '家用电器',
+    '/products/blender.svg',
+    599,
+    799,
+    5,
+    'on_sale',
+    '2025-11-05T17:12:00'
+  ],
+  [
+    '手持无线吸尘器 V8',
+    '家用电器',
+    '/products/box.svg',
+    899,
+    1099,
+    21,
+    'on_sale',
+    '2025-10-24T09:58:00'
+  ],
+  [
+    '智能电热水壶 1.7L',
+    '家用电器',
+    '/products/kettle.svg',
+    129,
+    169,
+    48,
+    'off_sale',
+    '2025-10-14T14:23:00'
+  ],
+  [
+    '多功能料理锅',
+    '家用电器',
+    '/products/airfryer.svg',
+    459,
+    599,
+    37,
+    'on_sale',
+    '2025-10-02T11:37:00'
+  ],
+  [
+    '护眼智能台灯 Pro',
+    '家居生活',
+    '/products/lamp.svg',
+    199,
+    259,
+    93,
+    'on_sale',
+    '2025-11-25T16:05:00'
+  ],
+  [
+    '北欧陶瓷保温杯 500ml',
+    '家居生活',
+    '/products/kettle.svg',
+    79,
+    99,
+    8,
+    'on_sale',
+    '2025-11-14T10:49:00'
+  ],
   ['记忆棉护颈枕', '家居生活', '/products/bag.svg', 129, 169, 56, 'on_sale', '2025-11-03T13:27:00'],
-  ['香薰加湿器大容量', '家居生活', '/products/lamp.svg', 159, 199, 25, 'off_sale', '2025-10-23T15:54:00'],
-  ['简约桌面收纳套装', '家居生活', '/products/box.svg', 69, 89, 118, 'on_sale', '2025-10-12T09:16:00'],
-  ['智能感应垃圾桶', '家居生活', '/products/box.svg', 239, 299, 3, 'on_sale', '2025-09-30T17:08:00'],
-  ['可调节哑铃套装 20kg', '运动户外', '/products/sports.svg', 299, 399, 44, 'on_sale', '2025-11-23T08:31:00'],
-  ['城市通勤双肩包', '运动户外', '/products/bag.svg', 239, 299, 5, 'on_sale', '2025-11-12T14:18:00'],
-  ['碳纤维折叠登山杖', '运动户外', '/products/sports.svg', 189, 239, 27, 'on_sale', '2025-10-31T11:42:00'],
-  ['专业瑜伽垫 TPE', '运动户外', '/products/sports.svg', 129, 169, 0, 'off_sale', '2025-10-20T16:29:00'],
-  ['户外露营折叠椅', '运动户外', '/products/bag.svg', 159, 199, 66, 'on_sale', '2025-10-09T10:03:00'],
-  ['智能跳绳计数器', '运动户外', '/products/sports.svg', 69, 89, 180, 'on_sale', '2025-09-27T13:52:00']
+  [
+    '香薰加湿器大容量',
+    '家居生活',
+    '/products/lamp.svg',
+    159,
+    199,
+    25,
+    'off_sale',
+    '2025-10-23T15:54:00'
+  ],
+  [
+    '简约桌面收纳套装',
+    '家居生活',
+    '/products/box.svg',
+    69,
+    89,
+    118,
+    'on_sale',
+    '2025-10-12T09:16:00'
+  ],
+  [
+    '智能感应垃圾桶',
+    '家居生活',
+    '/products/box.svg',
+    239,
+    299,
+    3,
+    'on_sale',
+    '2025-09-30T17:08:00'
+  ],
+  [
+    '可调节哑铃套装 20kg',
+    '运动户外',
+    '/products/sports.svg',
+    299,
+    399,
+    44,
+    'on_sale',
+    '2025-11-23T08:31:00'
+  ],
+  [
+    '城市通勤双肩包',
+    '运动户外',
+    '/products/bag.svg',
+    239,
+    299,
+    5,
+    'on_sale',
+    '2025-11-12T14:18:00'
+  ],
+  [
+    '碳纤维折叠登山杖',
+    '运动户外',
+    '/products/sports.svg',
+    189,
+    239,
+    27,
+    'on_sale',
+    '2025-10-31T11:42:00'
+  ],
+  [
+    '专业瑜伽垫 TPE',
+    '运动户外',
+    '/products/sports.svg',
+    129,
+    169,
+    0,
+    'off_sale',
+    '2025-10-20T16:29:00'
+  ],
+  [
+    '户外露营折叠椅',
+    '运动户外',
+    '/products/bag.svg',
+    159,
+    199,
+    66,
+    'on_sale',
+    '2025-10-09T10:03:00'
+  ],
+  [
+    '智能跳绳计数器',
+    '运动户外',
+    '/products/sports.svg',
+    69,
+    89,
+    180,
+    'on_sale',
+    '2025-09-27T13:52:00'
+  ]
 ]
 
 const CATEGORY_DESCRIPTIONS = {
@@ -126,8 +437,7 @@ function backupRawRecords(raw, reason, invalidCount) {
 
 function recordCorruptData(raw, reason, invalidCount, message) {
   const backupKey = backupRawRecords(raw, reason, invalidCount)
-  const countText =
-    invalidCount === null ? '非法记录数量未知' : `非法记录 ${invalidCount} 条`
+  const countText = invalidCount === null ? '非法记录数量未知' : `非法记录 ${invalidCount} 条`
 
   if (backupKey) {
     shouldPersistStoredProducts = true
@@ -204,11 +514,7 @@ const products = storedProducts || createSeedProducts()
 function ensurePendingCorruptBackup() {
   if (pendingCorruptRaw === null) return true
 
-  const backupKey = backupRawRecords(
-    pendingCorruptRaw,
-    '写入前补充备份',
-    pendingCorruptCount
-  )
+  const backupKey = backupRawRecords(pendingCorruptRaw, '写入前补充备份', pendingCorruptCount)
   const countText =
     pendingCorruptCount === null ? '非法记录数量未知' : `非法记录 ${pendingCorruptCount} 条`
 
@@ -250,6 +556,10 @@ function fail(config, message, status = 400) {
 
 function toPublicProduct(product) {
   return { ...product }
+}
+
+export function listProductRecords() {
+  return products.map(toPublicProduct)
 }
 
 function nextProductId() {
@@ -340,7 +650,9 @@ function buildStats() {
 function queryProducts(params = {}) {
   const page = Math.max(1, Number(params.page) || 1)
   const pageSize = [10, 20, 50].includes(Number(params.pageSize)) ? Number(params.pageSize) : 10
-  const keyword = String(params.name || '').trim().toLowerCase()
+  const keyword = String(params.name || '')
+    .trim()
+    .toLowerCase()
   const category = String(params.category || '').trim()
   const status = params.status
 
@@ -369,13 +681,13 @@ function queryProducts(params = {}) {
 }
 
 function checkCode(params = {}) {
-  const code = String(params.code || '').trim().toLowerCase()
+  const code = String(params.code || '')
+    .trim()
+    .toLowerCase()
   const excludeId = String(params.excludeId || '')
   if (!code) return { available: false }
   return {
-    available: !products.some(
-      (item) => item.code.toLowerCase() === code && item.id !== excludeId
-    )
+    available: !products.some((item) => item.code.toLowerCase() === code && item.id !== excludeId)
   }
 }
 
@@ -439,6 +751,76 @@ function updateStockRecord(id, body, config) {
   product.stock = stock
   persistProducts()
   return toPublicProduct(product)
+}
+
+function collectOrderItemRequirements(items, config) {
+  if (!Array.isArray(items) || !items.length) {
+    fail(config, '订单商品明细不正确，无法同步库存')
+  }
+
+  const requirements = new Map()
+  items.forEach((item) => {
+    const productId = typeof item?.productId === 'string' ? item.productId.trim() : ''
+    const quantity = Number(item?.quantity)
+    if (!productId || !Number.isInteger(quantity) || quantity <= 0) {
+      fail(config, '订单商品明细包含无效的商品或数量，无法同步库存')
+    }
+    requirements.set(productId, (requirements.get(productId) || 0) + quantity)
+  })
+  return requirements
+}
+
+export function deductOrderStock(items, config) {
+  const requirements = collectOrderItemRequirements(items, config)
+  const targets = Array.from(requirements.entries()).map(([productId, quantity]) => {
+    const product = findProduct(productId)
+    if (!product) {
+      fail(config, `订单商品「${productId}」已不存在，无法完成库存扣减`)
+    }
+    if (product.stock < quantity) {
+      fail(
+        config,
+        `商品「${product.name}」库存不足，当前库存 ${product.stock}，订单需要 ${quantity}`
+      )
+    }
+    return { product, quantity }
+  })
+
+  targets.forEach(({ product, quantity }) => {
+    product.stock -= quantity
+  })
+  persistProducts()
+  return {
+    changed: targets.length,
+    items: targets.map(({ product, quantity }) => ({
+      productId: product.id,
+      quantity,
+      stock: product.stock
+    }))
+  }
+}
+
+export function restoreOrderStock(items, config) {
+  const requirements = collectOrderItemRequirements(items, config)
+  const restored = []
+  const skipped = []
+
+  requirements.forEach((quantity, productId) => {
+    const product = findProduct(productId)
+    if (!product) {
+      skipped.push(productId)
+      return
+    }
+    product.stock += quantity
+    restored.push({
+      productId: product.id,
+      quantity,
+      stock: product.stock
+    })
+  })
+
+  if (restored.length) persistProducts()
+  return { restored, skipped }
 }
 
 function deleteProductRecord(id, config) {

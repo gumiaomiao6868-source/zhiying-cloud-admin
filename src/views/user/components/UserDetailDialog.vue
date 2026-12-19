@@ -1,10 +1,5 @@
 <template>
-  <el-dialog
-    v-model="visible"
-    title="用户详情"
-    width="min(520px, calc(100vw - 32px))"
-    align-center
-  >
+  <el-dialog v-model="visible" title="用户详情" width="min(520px, calc(100vw - 32px))" align-center>
     <div v-if="user" class="user-detail">
       <div class="detail-profile">
         <UserAvatar :name="user.name" :seed="user.id" :size="54" />
@@ -12,11 +7,7 @@
           <h4>{{ user.name }}</h4>
           <p>{{ user.account }}</p>
         </div>
-        <el-tag
-          :type="user.status === 'enabled' ? 'success' : 'info'"
-          effect="light"
-          round
-        >
+        <el-tag :type="user.status === 'enabled' ? 'success' : 'info'" effect="light" round>
           {{ user.status === 'enabled' ? '启用' : '禁用' }}
         </el-tag>
       </div>
@@ -47,7 +38,9 @@
 
     <template #footer>
       <el-button @click="visible = false">关闭</el-button>
-      <el-button v-permission="'user:edit'" type="primary" @click="emit('edit', user)">编辑</el-button>
+      <el-button v-permission="'user:edit'" type="primary" @click="emit('edit', user)"
+        >编辑</el-button
+      >
     </template>
   </el-dialog>
 </template>

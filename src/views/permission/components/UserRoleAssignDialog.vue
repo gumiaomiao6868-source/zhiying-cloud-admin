@@ -16,11 +16,7 @@
         <strong>{{ user.name }}</strong>
         <span>{{ user.account }} · {{ user.id }}</span>
       </div>
-      <el-tag
-        :type="user.status === 'enabled' ? 'success' : 'info'"
-        effect="light"
-        round
-      >
+      <el-tag :type="user.status === 'enabled' ? 'success' : 'info'" effect="light" round>
         {{ user.status === 'enabled' ? '账号启用' : '账号禁用' }}
       </el-tag>
     </div>
@@ -114,9 +110,7 @@
 
     <template #footer>
       <el-button :disabled="submitting" @click="visible = false">取消</el-button>
-      <el-button type="primary" :loading="submitting" @click="handleConfirm">
-        保存角色
-      </el-button>
+      <el-button type="primary" :loading="submitting" @click="handleConfirm"> 保存角色 </el-button>
     </template>
   </el-dialog>
 </template>
@@ -144,9 +138,7 @@ const visible = computed({
 const selectedRoleIds = ref([])
 const initialRoleIds = ref([])
 
-const roleMap = computed(
-  () => new Map(props.roles.map((role) => [role.id, role]))
-)
+const roleMap = computed(() => new Map(props.roles.map((role) => [role.id, role])))
 
 const assignableSelectedRoleIds = computed(() =>
   selectedRoleIds.value.filter(
@@ -173,9 +165,7 @@ const removedRoles = computed(() => {
 })
 
 const hasDisabledSelected = computed(() =>
-  selectedRoleIds.value.some(
-    (roleId) => roleMap.value.get(roleId)?.status === ROLE_STATUS.DISABLED
-  )
+  selectedRoleIds.value.some((roleId) => roleMap.value.get(roleId)?.status === ROLE_STATUS.DISABLED)
 )
 
 function fillSelection() {

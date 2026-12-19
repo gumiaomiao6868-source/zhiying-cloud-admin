@@ -8,11 +8,7 @@ import {
   updateRolePermissions as updateRolePermissionsRequest,
   updateRoleStatus
 } from '@/api/permission'
-import {
-  ROLE_STATUS,
-  SUPER_ADMIN_ROLE_CODE,
-  SUPER_ADMIN_ROLE_ID
-} from '@/constants/permission'
+import { ROLE_STATUS, SUPER_ADMIN_ROLE_CODE, SUPER_ADMIN_ROLE_ID } from '@/constants/permission'
 import { ensurePermission } from '@/utils/permissionGuard'
 import { hasPermission } from '@/utils/permission'
 import { notifyRbacChanged } from '@/utils/rbacEvents'

@@ -124,15 +124,9 @@ const rules = {
     { required: true, message: '请输入系统名称', trigger: 'blur' },
     { min: 2, max: 30, message: '系统名称长度应为 2-30 个字符', trigger: 'blur' }
   ],
-  systemDescription: [
-    { max: 200, message: '系统简介不能超过 200 个字符', trigger: 'blur' }
-  ],
-  defaultPageSize: [
-    { required: true, message: '请选择默认分页条数', trigger: 'change' }
-  ],
-  defaultStatisticsRange: [
-    { required: true, message: '请选择默认统计时间范围', trigger: 'change' }
-  ]
+  systemDescription: [{ max: 200, message: '系统简介不能超过 200 个字符', trigger: 'blur' }],
+  defaultPageSize: [{ required: true, message: '请选择默认分页条数', trigger: 'change' }],
+  defaultStatisticsRange: [{ required: true, message: '请选择默认统计时间范围', trigger: 'change' }]
 }
 
 function loadSettings() {

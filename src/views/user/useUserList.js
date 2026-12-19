@@ -24,8 +24,8 @@ export function useUserList() {
     pageSize: getDefaultPageSize()
   })
 
-  const hasFilters = computed(
-    () => Boolean(query.name.trim() || query.phone.trim() || query.status)
+  const hasFilters = computed(() =>
+    Boolean(query.name.trim() || query.phone.trim() || query.status)
   )
 
   let requestSeq = 0

@@ -60,11 +60,7 @@
     </el-table-column>
 
     <template #empty>
-      <el-empty
-        v-if="!loading"
-        :image-size="90"
-        description="没有找到符合条件的操作日志"
-      >
+      <el-empty v-if="!loading" :image-size="90" description="没有找到符合条件的操作日志">
         <el-button v-if="hasFilters" @click="emit('reset-filters')">清空筛选条件</el-button>
       </el-empty>
     </template>

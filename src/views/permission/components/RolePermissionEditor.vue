@@ -132,10 +132,7 @@ function toggleButton(permission, checked) {
 }
 
 function selectModule(module) {
-  emit(
-    'update:menuPermissions',
-    orderMenus([...props.menuPermissions, module.menuPermission])
-  )
+  emit('update:menuPermissions', orderMenus([...props.menuPermissions, module.menuPermission]))
   emit(
     'update:buttonPermissions',
     orderButtons([...props.buttonPermissions, ...module.buttons.map((item) => item.key)])

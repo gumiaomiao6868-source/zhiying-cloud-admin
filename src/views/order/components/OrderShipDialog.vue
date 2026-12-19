@@ -53,9 +53,7 @@
 
     <template #footer>
       <el-button :disabled="submitting" @click="visible = false">取消</el-button>
-      <el-button type="primary" :loading="submitting" @click="handleConfirm">
-        确认发货
-      </el-button>
+      <el-button type="primary" :loading="submitting" @click="handleConfirm"> 确认发货 </el-button>
     </template>
   </el-dialog>
 </template>

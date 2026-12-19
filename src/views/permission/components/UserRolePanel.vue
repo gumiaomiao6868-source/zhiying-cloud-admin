@@ -2,28 +2,36 @@
   <div class="user-role-panel">
     <div class="role-overview">
       <article class="overview-item">
-        <span class="overview-item__icon is-blue"><el-icon><UserFilled /></el-icon></span>
+        <span class="overview-item__icon is-blue"
+          ><el-icon><UserFilled /></el-icon
+        ></span>
         <div>
           <span>用户总数</span>
           <strong>{{ stats.total }}</strong>
         </div>
       </article>
       <article class="overview-item">
-        <span class="overview-item__icon is-green"><el-icon><CircleCheck /></el-icon></span>
+        <span class="overview-item__icon is-green"
+          ><el-icon><CircleCheck /></el-icon
+        ></span>
         <div>
           <span>已分配角色</span>
           <strong>{{ stats.assignedUsers }}</strong>
         </div>
       </article>
       <article class="overview-item">
-        <span class="overview-item__icon is-gray"><el-icon><CircleClose /></el-icon></span>
+        <span class="overview-item__icon is-gray"
+          ><el-icon><CircleClose /></el-icon
+        ></span>
         <div>
           <span>未分配角色</span>
           <strong>{{ stats.unassignedUsers }}</strong>
         </div>
       </article>
       <article class="overview-item">
-        <span class="overview-item__icon is-orange"><el-icon><Connection /></el-icon></span>
+        <span class="overview-item__icon is-orange"
+          ><el-icon><Connection /></el-icon
+        ></span>
         <div>
           <span>可分配角色</span>
           <strong>{{ stats.assignableRoles }}</strong>

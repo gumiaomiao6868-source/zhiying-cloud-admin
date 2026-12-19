@@ -29,7 +29,11 @@ const WRITE_PERMISSION_RULES = [
   { method: 'get', pattern: /^\/roles$/, permission: 'permission' },
   { method: 'post', pattern: /^\/roles$/, permission: 'permission:role:create' },
   { method: 'put', pattern: /^\/roles\/[\w-]+\/permissions$/, permission: 'permission:role:grant' },
-  { method: 'patch', pattern: /^\/roles\/[\w-]+\/permissions$/, permission: 'permission:role:grant' },
+  {
+    method: 'patch',
+    pattern: /^\/roles\/[\w-]+\/permissions$/,
+    permission: 'permission:role:grant'
+  },
   { method: 'put', pattern: /^\/roles\/[\w-]+\/status$/, permission: 'permission:role:status' },
   { method: 'patch', pattern: /^\/roles\/[\w-]+\/status$/, permission: 'permission:role:status' },
   { method: 'put', pattern: /^\/roles\/[\w-]+$/, permission: 'permission:role:edit' },

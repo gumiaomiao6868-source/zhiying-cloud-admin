@@ -79,7 +79,9 @@
             <span>12月</span>
           </div>
           <div class="metric-float">
-            <span class="metric-float__icon"><el-icon :size="14"><TrendCharts /></el-icon></span>
+            <span class="metric-float__icon"
+              ><el-icon :size="14"><TrendCharts /></el-icon
+            ></span>
             <div>
               <small>订单转化率</small>
               <strong>28.6%</strong>
@@ -175,7 +177,7 @@
         <div class="demo-tip">
           <el-icon class="demo-tip__icon" :size="16"><Key /></el-icon>
           <div class="demo-tip__body">
-            <span>演示账号：admin　密码：123456</span>
+            <span>演示账号：admin，密码：123456</span>
             <button type="button" @click="fillDemoAccount">一键填入</button>
           </div>
         </div>
@@ -192,7 +194,12 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { User, Lock } from '@element-plus/icons-vue'
 import { login } from '@/api/auth'
-import { clearAuth, setAuthSession, getRememberedUsername, setRememberedUsername } from '@/utils/auth'
+import {
+  clearAuth,
+  setAuthSession,
+  getRememberedUsername,
+  setRememberedUsername
+} from '@/utils/auth'
 import { getDefaultRoutePath } from '@/utils/permission'
 import { useTabs } from '@/composables/useTabs'
 
@@ -676,9 +683,7 @@ async function handleLogin() {
   align-items: center;
   justify-content: center;
   padding: 48px 56px;
-  background:
-    radial-gradient(600px 400px at 100% 0%, #f3f7ff 0%, transparent 55%),
-    #ffffff;
+  background: radial-gradient(600px 400px at 100% 0%, #f3f7ff 0%, transparent 55%), #ffffff;
 }
 
 .login-mobile-brand {
@@ -1053,9 +1058,7 @@ async function handleLogin() {
     position: relative;
     flex-direction: column;
     padding: 40px 24px;
-    background:
-      radial-gradient(700px 420px at 50% -10%, #eef4ff, transparent 60%),
-      #ffffff;
+    background: radial-gradient(700px 420px at 50% -10%, #eef4ff, transparent 60%), #ffffff;
   }
 
   .login-mobile-brand {

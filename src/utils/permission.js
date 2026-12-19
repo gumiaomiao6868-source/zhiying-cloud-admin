@@ -18,9 +18,7 @@ function resolveState(state) {
 function collectPermissions(user, state, field) {
   if (!user) return []
   if (isSuperAdminUser(user)) {
-    return field === 'menuPermissions'
-      ? [...ALL_MENU_PERMISSIONS]
-      : [...ALL_BUTTON_PERMISSIONS]
+    return field === 'menuPermissions' ? [...ALL_MENU_PERMISSIONS] : [...ALL_BUTTON_PERMISSIONS]
   }
 
   const permissions = new Set()

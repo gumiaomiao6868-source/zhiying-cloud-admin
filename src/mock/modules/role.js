@@ -32,9 +32,7 @@ function findRole(state, id) {
 function countAssignedUsers(state, roleId, validUserIds) {
   return Object.entries(state.userRoles || {}).filter(
     ([userId, roleIds]) =>
-      validUserIds.has(userId) &&
-      Array.isArray(roleIds) &&
-      roleIds.includes(roleId)
+      validUserIds.has(userId) && Array.isArray(roleIds) && roleIds.includes(roleId)
   ).length
 }
 
@@ -112,10 +110,10 @@ function queryRoles(params = {}) {
   pruneUserRoleAssignments([...validUserIds])
   const state = readRbacState()
   const page = Math.max(1, Number(params.page) || 1)
-  const pageSize = [10, 20, 50].includes(Number(params.pageSize))
-    ? Number(params.pageSize)
-    : 10
-  const keyword = String(params.keyword || '').trim().toLowerCase()
+  const pageSize = [10, 20, 50].includes(Number(params.pageSize)) ? Number(params.pageSize) : 10
+  const keyword = String(params.keyword || '')
+    .trim()
+    .toLowerCase()
   const status = params.status
 
   const filtered = state.roles.filter((role) => {
@@ -169,11 +167,7 @@ function createRoleRecord(body, config) {
     fail(config, '您没有权限配置角色权限', 403)
   }
 
-  const permissions = validatePermissions(
-    body.menuPermissions,
-    body.buttonPermissions,
-    config
-  )
+  const permissions = validatePermissions(body.menuPermissions, body.buttonPermissions, config)
   const now = new Date().toISOString()
   const role = {
     id: nextRoleId(state.roles),
@@ -252,11 +246,7 @@ function updateRolePermissionsRecord(id, body, config) {
     fail(config, '超级管理员角色权限不可修改', 403)
   }
 
-  const permissions = validatePermissions(
-    body.menuPermissions,
-    body.buttonPermissions,
-    config
-  )
+  const permissions = validatePermissions(body.menuPermissions, body.buttonPermissions, config)
   role.menuPermissions = permissions.menuPermissions
   role.buttonPermissions = permissions.buttonPermissions
   role.updatedAt = new Date().toISOString()
@@ -313,10 +303,7 @@ function deleteRoleRecord(id, config) {
 
   const userCount = countAssignedUsers(state, role.id, new Set(listUserRecordIds()))
   if (userCount > 0) {
-    fail(
-      config,
-      `该角色已关联 ${userCount} 位用户，无法删除，请先解除用户关联`
-    )
+    fail(config, `该角色已关联 ${userCount} 位用户，无法删除，请先解除用户关联`)
   }
 
   state.roles.splice(index, 1)

@@ -85,8 +85,7 @@ watch(
   () => props.filters,
   (value) => {
     Object.assign(form, createEmptyFilters(), value || {})
-    dateRange.value =
-      form.startDate && form.endDate ? [form.startDate, form.endDate] : []
+    dateRange.value = form.startDate && form.endDate ? [form.startDate, form.endDate] : []
   },
   { deep: true, immediate: true }
 )

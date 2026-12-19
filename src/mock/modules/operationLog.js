@@ -19,10 +19,10 @@ function queryOperationLogs(params = {}, config) {
 
   const state = readRbacState()
   const page = Math.max(1, Number(params.page) || 1)
-  const pageSize = [10, 20, 50].includes(Number(params.pageSize))
-    ? Number(params.pageSize)
-    : 10
-  const operator = String(params.operator || '').trim().toLowerCase()
+  const pageSize = [10, 20, 50].includes(Number(params.pageSize)) ? Number(params.pageSize) : 10
+  const operator = String(params.operator || '')
+    .trim()
+    .toLowerCase()
   const module = MODULE_VALUES.has(params.module) ? params.module : ''
   const result = RESULT_VALUES.has(params.result) ? params.result : ''
 

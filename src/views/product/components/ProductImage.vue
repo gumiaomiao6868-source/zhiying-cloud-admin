@@ -3,13 +3,7 @@
     class="product-image"
     :style="{ width: `${size}px`, height: `${size}px`, borderRadius: `${radius}px` }"
   >
-    <img
-      v-if="src && !failed"
-      :src="src"
-      :alt="alt"
-      loading="lazy"
-      @error="failed = true"
-    />
+    <img v-if="src && !failed" :src="src" :alt="alt" loading="lazy" @error="failed = true" />
     <div v-else class="product-image__fallback">
       <el-icon :size="Math.max(16, Math.round(size * 0.34))"><Goods /></el-icon>
     </div>
