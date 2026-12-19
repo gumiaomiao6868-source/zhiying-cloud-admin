@@ -37,8 +37,4 @@ router.beforeEach((to) => {
   return true
 })
 
-router.afterEach((to) => {
-  document.title = to.meta.title ? `${to.meta.title} · 智营云` : '智营云 · 企业数据运营管理平台'
-})
-
 export default router

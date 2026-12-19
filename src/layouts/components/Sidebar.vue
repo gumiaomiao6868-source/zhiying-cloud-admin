@@ -9,12 +9,12 @@
   >
     <div class="sidebar__brand">
       <span class="brand-mark">
-        <img :src="logoUrl" alt="智营云" />
+        <img :src="logoUrl" :alt="systemName" />
       </span>
       <transition name="brand-fade">
         <span v-if="!collapsed || mobile" class="brand-text">
-          <strong>智营云</strong>
-          <small>ZHIYING ADMIN</small>
+          <strong :title="systemName">{{ systemName }}</strong>
+          <small :title="systemDescription">{{ systemDescription }}</small>
         </span>
       </transition>
     </div>
@@ -67,6 +67,7 @@ import { useRoute } from 'vue-router'
 import { menuRoutes } from '@/router/menu'
 import { getUserMenuPermissions } from '@/utils/permission'
 import { useRbacRevision } from '@/composables/useRbacRevision'
+import { useSystemSettings } from '@/composables/useSystemSettings'
 import logoUrl from '@/assets/logo.svg'
 
 defineProps({
@@ -77,6 +78,7 @@ defineProps({
 
 const route = useRoute()
 const rbacRevision = useRbacRevision()
+const { systemName, systemDescription } = useSystemSettings()
 const activePath = ref(route.path)
 const visibleMenuRoutes = ref([])
 
@@ -163,22 +165,27 @@ watch(
 
 .brand-text {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   line-height: 1.15;
   white-space: nowrap;
 
   strong {
+    overflow: hidden;
     font-size: 17px;
     font-weight: 600;
     letter-spacing: 1px;
     color: #f6f9ff;
+    text-overflow: ellipsis;
   }
 
   small {
+    overflow: hidden;
     margin-top: 3px;
     font-size: 9px;
     letter-spacing: 1.6px;
     color: #5f7199;
+    text-overflow: ellipsis;
   }
 }
 

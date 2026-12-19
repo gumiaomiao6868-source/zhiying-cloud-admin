@@ -30,7 +30,9 @@ function normalizeName(value) {
 function normalizeDescription(value) {
   if (typeof value !== 'string') return DEFAULT_SYSTEM_SETTINGS.systemDescription
   const description = value.trim()
-  return description.length <= 200 ? description : DEFAULT_SYSTEM_SETTINGS.systemDescription
+  return description.length >= 2 && description.length <= 200
+    ? description
+    : DEFAULT_SYSTEM_SETTINGS.systemDescription
 }
 
 function normalizeSettings(input) {
@@ -59,8 +61,8 @@ function validateSettings(input) {
   }
 
   const systemDescription = String(input.systemDescription ?? '').trim()
-  if (systemDescription.length > 200) {
-    return { valid: false, message: '系统简介不能超过 200 个字符' }
+  if (systemDescription.length < 2 || systemDescription.length > 200) {
+    return { valid: false, message: '系统简介长度应为 2-200 个字符' }
   }
 
   const defaultPageSize = Number(input.defaultPageSize)
@@ -140,4 +142,14 @@ export function getDefaultPageSize() {
 
 export function getDefaultStatisticsRange() {
   return getSystemSettings().defaultStatisticsRange
+}
+
+export function areSystemSettingsEqual(left, right) {
+  if (!left || !right) return false
+  return (
+    String(left.systemName ?? '').trim() === String(right.systemName ?? '').trim() &&
+    String(left.systemDescription ?? '').trim() === String(right.systemDescription ?? '').trim() &&
+    Number(left.defaultPageSize) === Number(right.defaultPageSize) &&
+    left.defaultStatisticsRange === right.defaultStatisticsRange
+  )
 }

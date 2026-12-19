@@ -30,8 +30,8 @@
             </svg>
           </span>
           <span class="brand-name">
-            <strong>智营云</strong>
-            <small>ZHIYING ADMIN</small>
+            <strong>{{ systemName }}</strong>
+            <small>{{ systemDescription }}</small>
           </span>
         </div>
 
@@ -40,8 +40,8 @@
           <span>每一次经营决策</span>
         </h1>
         <p class="brand-desc">
-          面向企业的一站式数据运营管理平台，汇聚用户、商品、订单与销售数据，
-          帮助团队看清经营全貌，做出更高效的业务决策。
+          {{ brandDescription }}，汇聚用户、商品、订单与销售数据，帮助团队看清经营全貌，
+          做出更高效的业务决策。
         </p>
 
         <ul class="brand-features">
@@ -91,7 +91,7 @@
       </div>
 
       <footer class="brand-footer">
-        <span>© 2026 智营云 · 企业数据运营管理平台</span>
+        <span>© {{ currentYear }} {{ systemName }} · {{ systemDescription }}</span>
         <span class="brand-footer__meta">Data Operations Suite</span>
       </footer>
     </section>
@@ -111,14 +111,14 @@
             />
           </svg>
         </span>
-        <strong>智营云</strong>
+        <strong>{{ systemName }}</strong>
       </div>
 
       <div class="login-card" :class="{ 'is-shaking': shaking }">
         <header class="login-card__head">
           <p class="eyebrow">WELCOME BACK</p>
-          <h2>登录智营云</h2>
-          <p class="login-card__desc">使用企业账号登录数据运营管理平台</p>
+          <h2>登录{{ systemName }}</h2>
+          <p class="login-card__desc">使用企业账号登录{{ brandDescription }}</p>
         </header>
 
         <el-form
@@ -189,7 +189,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { User, Lock } from '@element-plus/icons-vue'
@@ -202,10 +202,14 @@ import {
 } from '@/utils/auth'
 import { getDefaultRoutePath } from '@/utils/permission'
 import { useTabs } from '@/composables/useTabs'
+import { useSystemSettings } from '@/composables/useSystemSettings'
 
 const router = useRouter()
 const route = useRoute()
 const { resetTabs } = useTabs()
+const { systemName, systemDescription } = useSystemSettings()
+const currentYear = new Date().getFullYear()
+const brandDescription = computed(() => systemDescription.value.replace(/[。.!！]+$/u, ''))
 
 const formRef = ref(null)
 const loading = ref(false)
@@ -433,21 +437,29 @@ async function handleLogin() {
 
 .brand-name {
   display: flex;
+  min-width: 0;
+  max-width: min(420px, 55vw);
   flex-direction: column;
   line-height: 1.2;
 
   strong {
+    overflow: hidden;
     font-size: 19px;
     font-weight: 600;
     letter-spacing: 2px;
     color: #ffffff;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   small {
+    overflow: hidden;
     margin-top: 3px;
     font-size: 9px;
     letter-spacing: 2.4px;
     color: rgba(160, 180, 220, 0.6);
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
@@ -711,9 +723,11 @@ async function handleLogin() {
   h2 {
     margin-top: 12px;
     font-size: 28px;
+    line-height: 1.35;
     font-weight: 700;
     letter-spacing: 0.3px;
     color: var(--zy-text-primary);
+    overflow-wrap: anywhere;
   }
 }
 
