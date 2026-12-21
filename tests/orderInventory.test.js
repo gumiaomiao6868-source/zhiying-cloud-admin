@@ -58,6 +58,11 @@ describe('订单与库存联动', () => {
     quantities.forEach((quantity, productId) => {
       expect(stockAfterRefund.get(productId)).toBe(stockBefore.get(productId))
     })
+
+    const { readRbacState } = await import('@/utils/rbacStorage')
+    const actions = readRbacState().logs.map((log) => log.action)
+    expect(actions).toContain('order:pay')
+    expect(actions).toContain('order:refund')
   })
 
   it('库存不足时拒绝确认收款，订单状态保持不变', async () => {
@@ -75,6 +80,15 @@ describe('订单与库存联动', () => {
       body: { stock: targetItem.quantity - 1 },
       config: createConfig(`/products/${targetItem.productId}/stock`)
     })
+
+    const { readRbacState } = await import('@/utils/rbacStorage')
+    const stockLog = readRbacState().logs.find((log) => log.action === 'product:stock')
+    expect(stockLog).toMatchObject({
+      module: 'product',
+      moduleLabel: '商品管理',
+      result: 'success'
+    })
+    expect(stockLog.detail).toContain('手动调整库存')
 
     expect(() =>
       orderModule.handleOrderMock({
@@ -124,5 +138,89 @@ describe('订单与库存联动', () => {
       .listProductRecords()
       .find((product) => product.id === secondProduct.id).stock
     expect(secondStockAfter).toBe(secondStockBefore)
+  })
+
+  it('恢复初始订单时会回滚确认收款产生的库存扣减', async () => {
+    const { orderModule, productModule } = await loadOrderAndProductModules()
+    const pendingOrder = orderModule
+      .listOrderRecords()
+      .find((order) => order.status === 'pending_payment')
+    expect(pendingOrder).toBeTruthy()
+
+    const stockBefore = new Map(
+      productModule.listProductRecords().map((product) => [product.id, product.stock])
+    )
+
+    orderModule.handleOrderMock({
+      method: 'put',
+      url: `/orders/${pendingOrder.id}/pay`,
+      params: {},
+      body: {},
+      config: createConfig(`/orders/${pendingOrder.id}/pay`)
+    })
+
+    orderModule.handleOrderMock({
+      method: 'post',
+      url: '/orders/reset',
+      params: {},
+      body: {},
+      config: createConfig('/orders/reset')
+    })
+
+    const stockAfterReset = new Map(
+      productModule.listProductRecords().map((product) => [product.id, product.stock])
+    )
+    stockBefore.forEach((stock, productId) => {
+      expect(stockAfterReset.get(productId)).toBe(stock)
+    })
+
+    const resetOrder = orderModule.listOrderRecords().find((order) => order.id === pendingOrder.id)
+    expect(resetOrder.status).toBe('pending_payment')
+
+    const { readRbacState } = await import('@/utils/rbacStorage')
+    expect(readRbacState().logs.some((log) => log.action === 'order:reset')).toBe(true)
+  })
+
+  it('恢复初始订单时会撤销手动退款产生的库存回补', async () => {
+    const { orderModule, productModule } = await loadOrderAndProductModules()
+    const completedOrder = orderModule
+      .listOrderRecords()
+      .find((order) => order.status === 'completed')
+    expect(completedOrder).toBeTruthy()
+
+    const stockBefore = new Map(
+      productModule.listProductRecords().map((product) => [product.id, product.stock])
+    )
+    const quantities = new Map(completedOrder.items.map((item) => [item.productId, item.quantity]))
+
+    orderModule.handleOrderMock({
+      method: 'put',
+      url: `/orders/${completedOrder.id}/refund`,
+      params: {},
+      body: { reason: '商品质量问题', remark: '' },
+      config: createConfig(`/orders/${completedOrder.id}/refund`)
+    })
+
+    const stockAfterRefund = new Map(
+      productModule.listProductRecords().map((product) => [product.id, product.stock])
+    )
+    quantities.forEach((quantity, productId) => {
+      expect(stockAfterRefund.get(productId)).toBe(stockBefore.get(productId) + quantity)
+    })
+
+    orderModule.handleOrderMock({
+      method: 'post',
+      url: '/orders/reset',
+      params: {},
+      body: {},
+      config: createConfig('/orders/reset')
+    })
+
+    const stockAfterReset = new Map(
+      productModule.listProductRecords().map((product) => [product.id, product.stock])
+    )
+    stockBefore.forEach((stock, productId) => {
+      expect(stockAfterReset.get(productId)).toBe(stock)
+    })
   })
 })

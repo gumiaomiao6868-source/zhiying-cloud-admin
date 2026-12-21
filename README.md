@@ -8,7 +8,7 @@
 
 - 已完成六大模块的功能开发和本地功能验收。
 - 已执行生产构建：`npm run build`。
-- 已配置 ESLint、Prettier 和 Vitest，并覆盖看板聚合、库存联动、RBAC 与异常数据恢复测试。
+- 已配置 ESLint、Prettier、Vitest 和 GitHub Actions CI，覆盖看板聚合、库存联动、业务审计、RBAC 与异常数据恢复测试。
 - 当前为纯前端演示项目，适合前端学习和简历展示。
 
 ## 技术栈
@@ -23,7 +23,7 @@
 | 图表         | ECharts 6                                     |
 | 请求与 Mock  | Axios、自定义 Axios Mock Adapter              |
 | 状态与持久化 | Vue Composition API、composable、localStorage |
-| 质量检查     | ESLint、Prettier、Vitest                      |
+| 质量检查     | ESLint、Prettier、Vitest、GitHub Actions CI   |
 | 样式         | SCSS / Sass                                   |
 
 项目未使用 Pinia，也没有接入真实后端服务。
@@ -66,8 +66,10 @@
 - 确认收款、发货、确认完成、取消订单、退款处理。
 - 非法订单状态流转会被拒绝。
 - 确认收款时校验并扣减商品库存，退款时回补库存；库存不足会拒绝收款，批量扣减保持原子性。
+- 恢复初始订单时会自动撤销订单操作产生的库存扣减或退款回补，保持订单与库存状态一致。
 - 销售额会随收款和退款同步变化。
 - 订单状态变更会持久化到 localStorage。
+- 收款、发货、完成、取消、退款和重置操作会写入统一操作审计日志。
 
 ### RBAC 权限管理
 
@@ -79,7 +81,7 @@
 - 菜单权限：Sidebar 根据当前用户菜单权限过滤。
 - 按钮权限：通过 `v-permission` 控制操作入口显示。
 - 权限变更后当前页面的菜单、按钮、页签和路由状态会按现有机制刷新。
-- 操作日志：记录登录、退出、角色和用户角色相关操作，支持筛选、分页和详情查看。
+- 操作日志：记录登录、退出、角色、用户角色、订单、商品与系统设置相关操作，支持模块筛选、分页和详情查看。
 - 无权限用户不能查询操作日志。
 
 ### 系统设置
@@ -91,6 +93,7 @@
 - 保存设置、刷新后回显、恢复默认设置。
 - 未保存修改提示、离开页面确认和浏览器关闭提醒。
 - 系统名称和简介保存后立即联动 Sidebar、登录页和浏览器标题。
+- 保存或恢复默认设置会记录到统一操作日志。
 - 默认分页条数应用于六个列表：
   - 用户列表
   - 商品列表
@@ -129,6 +132,7 @@
 │  │  └─ error/                 # 403 / 404
 │  ├─ App.vue
 │  └─ main.js
+├─ .github/workflows/ci.yml     # GitHub Actions CI
 ├─ .env                         # 本地 Mock 开关
 ├─ tests/                       # Vitest 自动化测试
 ├─ eslint.config.js             # ESLint 规则
@@ -181,12 +185,13 @@ npm run preview
 ## 代码检查与测试
 
 ```bash
-npm run lint
-npm run format:check
-npm test
+npm run check
 ```
 
-测试覆盖看板数据聚合、订单与库存联动、多角色权限并集、系统设置持久化与响应式联动，以及损坏 localStorage 恢复。
+`npm run check` 会依次执行 Prettier 格式检查、ESLint、Vitest 测试和生产构建。GitHub Actions 会在 `master`
+分支推送及 Pull Request 时自动执行同一组质量门禁。
+
+测试覆盖看板数据聚合、订单与库存联动、库存重置回滚、业务操作审计、多角色权限并集、系统设置持久化与响应式联动，以及损坏 localStorage 恢复。
 
 ## 演示账号
 
@@ -230,6 +235,7 @@ npm test
 
 - 使用 Vue Router 懒加载路由。
 - 使用 Element Plus 构建后台布局、表格、表单、弹窗和分页。
+- Element Plus 图标采用选择性注册，ECharts 仅注册折线图、饼图及实际使用的组件，避免全量打包。
 - 使用 ECharts 展示销售趋势和订单状态图表。
 - 商品图片上传后使用 Canvas 压缩，再保存为 Data URL。
 - 商品新增/编辑弹窗限制最大高度，表单内容区独立纵向滚动，标题和底部按钮保持可见。

@@ -1,5 +1,12 @@
-import { LOW_STOCK_THRESHOLD, PRODUCT_CATEGORIES, PRODUCT_STATUS } from '@/constants/product'
+import {
+  LOW_STOCK_THRESHOLD,
+  PRODUCT_CATEGORIES,
+  PRODUCT_STATUS,
+  getStatusLabel
+} from '@/constants/product'
+import { LOG_ACTIONS, LOG_MODULES } from '@/constants/permission'
 import { hasPermission } from '@/utils/permission'
+import { recordOperationLog } from '@/utils/operationLog'
 
 const STORAGE_KEY = 'zhiying:product-records'
 const CORRUPT_BACKUP_KEY = `${STORAGE_KEY}:corrupt-backup`
@@ -691,6 +698,17 @@ function checkCode(params = {}) {
   }
 }
 
+function writeProductOperation(product, action, detail) {
+  recordOperationLog({
+    module: LOG_MODULES.PRODUCT,
+    action,
+    targetType: 'product',
+    targetId: product.id,
+    targetName: product.name,
+    detail
+  })
+}
+
 function createProductRecord(body, config) {
   const data = normalizeInput(body, null, config)
   const product = {
@@ -700,6 +718,11 @@ function createProductRecord(body, config) {
   }
   products.unshift(product)
   persistProducts()
+  writeProductOperation(
+    product,
+    LOG_ACTIONS.PRODUCT_CREATE,
+    `新增商品「${product.name}」，编号 ${product.code}，初始库存 ${product.stock}`
+  )
   return toPublicProduct(product)
 }
 
@@ -724,8 +747,20 @@ function updateProductRecord(id, body, config) {
   }
 
   const data = normalizeInput(body, product, config)
+  const previousStock = product.stock
+  const previousStatus = product.status
   Object.assign(product, data)
   persistProducts()
+  const changes = []
+  if (product.stock !== previousStock) changes.push(`库存 ${previousStock} → ${product.stock}`)
+  if (product.status !== previousStatus) {
+    changes.push(`状态 ${getStatusLabel(previousStatus)} → ${getStatusLabel(product.status)}`)
+  }
+  writeProductOperation(
+    product,
+    LOG_ACTIONS.PRODUCT_UPDATE,
+    changes.length ? `更新商品资料，${changes.join('，')}` : '更新商品基础资料'
+  )
   return toPublicProduct(product)
 }
 
@@ -736,8 +771,14 @@ function updateStatusRecord(id, body, config) {
   if (status !== PRODUCT_STATUS.ON_SALE && status !== PRODUCT_STATUS.OFF_SALE) {
     fail(config, '商品状态不正确')
   }
+  const previousStatus = product.status
   product.status = status
   persistProducts()
+  writeProductOperation(
+    product,
+    LOG_ACTIONS.PRODUCT_STATUS,
+    `商品状态由「${getStatusLabel(previousStatus)}」调整为「${getStatusLabel(status)}」`
+  )
   return toPublicProduct(product)
 }
 
@@ -748,8 +789,14 @@ function updateStockRecord(id, body, config) {
   if (!Number.isInteger(stock) || stock < 0) {
     fail(config, '商品库存必须为大于等于 0 的整数')
   }
+  const previousStock = product.stock
   product.stock = stock
   persistProducts()
+  writeProductOperation(
+    product,
+    LOG_ACTIONS.PRODUCT_STOCK,
+    `手动调整库存：${previousStock} → ${stock}`
+  )
   return toPublicProduct(product)
 }
 
@@ -823,17 +870,76 @@ export function restoreOrderStock(items, config) {
   return { restored, skipped }
 }
 
+export function reconcileOrderStockEffects(orderRecords, config) {
+  if (!Array.isArray(orderRecords)) {
+    fail(config, '订单库存回滚数据格式不正确')
+  }
+
+  const deltas = new Map()
+  orderRecords.forEach((order) => {
+    if (order?.stockEffect !== 'deducted' && order?.stockEffect !== 'restored') return
+    const requirements = collectOrderItemRequirements(order.items, config)
+    requirements.forEach((quantity, productId) => {
+      const delta = order.stockEffect === 'deducted' ? quantity : -quantity
+      deltas.set(productId, (deltas.get(productId) || 0) + delta)
+    })
+  })
+
+  const targets = Array.from(deltas.entries())
+    .filter(([, delta]) => delta !== 0)
+    .map(([productId, delta]) => {
+      const product = findProduct(productId)
+      if (!product) {
+        fail(config, `订单关联商品「${productId}」已不存在，无法执行库存回滚`)
+      }
+      const nextStock = product.stock + delta
+      if (nextStock < 0) {
+        fail(
+          config,
+          `商品「${product.name}」当前库存 ${product.stock}，不足以回滚退款回补并恢复初始订单状态`
+        )
+      }
+      return { product, delta, nextStock }
+    })
+
+  targets.forEach(({ product, nextStock }) => {
+    product.stock = nextStock
+  })
+  if (targets.length) persistProducts()
+  return {
+    changed: targets.length,
+    items: targets.map(({ product, delta, nextStock }) => ({
+      productId: product.id,
+      delta,
+      stock: nextStock
+    }))
+  }
+}
+
 function deleteProductRecord(id, config) {
   const index = products.findIndex((item) => item.id === id)
   if (index === -1) fail(config, '商品不存在或已被删除', 404)
-  products.splice(index, 1)
+  const [product] = products.splice(index, 1)
   persistProducts()
+  writeProductOperation(
+    product,
+    LOG_ACTIONS.PRODUCT_DELETE,
+    `删除商品「${product.name}」，编号 ${product.code}，剩余库存 ${product.stock}`
+  )
   return { id }
 }
 
 function resetProductRecords() {
+  const previousTotal = products.length
   products.splice(0, products.length, ...createSeedProducts())
   persistProducts()
+  recordOperationLog({
+    module: LOG_MODULES.PRODUCT,
+    action: LOG_ACTIONS.PRODUCT_RESET,
+    targetType: 'product',
+    targetName: '全部商品',
+    detail: `恢复初始商品数据，原有 ${previousTotal} 条，恢复后 ${products.length} 条`
+  })
   return { total: products.length }
 }
 

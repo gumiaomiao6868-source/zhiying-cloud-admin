@@ -123,7 +123,21 @@ export const LOG_ACTIONS = {
   ROLE_GRANT: 'role:grant',
   USER_ROLE_ASSIGN: 'user-role:assign',
   USER_ROLE_REMOVE: 'user-role:remove',
-  USER_ROLE_CLEAR: 'user-role:clear'
+  USER_ROLE_CLEAR: 'user-role:clear',
+  ORDER_PAY: 'order:pay',
+  ORDER_SHIP: 'order:ship',
+  ORDER_COMPLETE: 'order:complete',
+  ORDER_CANCEL: 'order:cancel',
+  ORDER_REFUND: 'order:refund',
+  ORDER_RESET: 'order:reset',
+  PRODUCT_CREATE: 'product:create',
+  PRODUCT_UPDATE: 'product:update',
+  PRODUCT_DELETE: 'product:delete',
+  PRODUCT_STATUS: 'product:status',
+  PRODUCT_STOCK: 'product:stock',
+  PRODUCT_RESET: 'product:reset',
+  SETTINGS_SAVE: 'settings:save',
+  SETTINGS_RESET: 'settings:reset'
 }
 
 export const LOG_ACTION_LABELS = {
@@ -139,13 +153,30 @@ export const LOG_ACTION_LABELS = {
   [LOG_ACTIONS.ROLE_GRANT]: '配置角色权限',
   [LOG_ACTIONS.USER_ROLE_ASSIGN]: '分配用户角色',
   [LOG_ACTIONS.USER_ROLE_REMOVE]: '移除用户角色',
-  [LOG_ACTIONS.USER_ROLE_CLEAR]: '解除全部角色'
+  [LOG_ACTIONS.USER_ROLE_CLEAR]: '解除全部角色',
+  [LOG_ACTIONS.ORDER_PAY]: '确认收款',
+  [LOG_ACTIONS.ORDER_SHIP]: '订单发货',
+  [LOG_ACTIONS.ORDER_COMPLETE]: '确认订单完成',
+  [LOG_ACTIONS.ORDER_CANCEL]: '取消订单',
+  [LOG_ACTIONS.ORDER_REFUND]: '退款处理',
+  [LOG_ACTIONS.ORDER_RESET]: '恢复初始订单',
+  [LOG_ACTIONS.PRODUCT_CREATE]: '新增商品',
+  [LOG_ACTIONS.PRODUCT_UPDATE]: '编辑商品',
+  [LOG_ACTIONS.PRODUCT_DELETE]: '删除商品',
+  [LOG_ACTIONS.PRODUCT_STATUS]: '切换商品状态',
+  [LOG_ACTIONS.PRODUCT_STOCK]: '调整商品库存',
+  [LOG_ACTIONS.PRODUCT_RESET]: '恢复初始商品',
+  [LOG_ACTIONS.SETTINGS_SAVE]: '保存系统设置',
+  [LOG_ACTIONS.SETTINGS_RESET]: '恢复默认设置'
 }
 
 export const LOG_MODULES = {
   AUTH: 'auth',
   ROLE: 'role',
   USER_ROLE: 'user-role',
+  ORDER: 'order',
+  PRODUCT: 'product',
+  SETTINGS: 'settings',
   SYSTEM: 'system'
 }
 
@@ -153,6 +184,9 @@ export const LOG_MODULE_OPTIONS = [
   { label: '登录认证', value: LOG_MODULES.AUTH },
   { label: '角色管理', value: LOG_MODULES.ROLE },
   { label: '用户角色', value: LOG_MODULES.USER_ROLE },
+  { label: '订单管理', value: LOG_MODULES.ORDER },
+  { label: '商品管理', value: LOG_MODULES.PRODUCT },
+  { label: '系统设置', value: LOG_MODULES.SETTINGS },
   { label: '系统维护', value: LOG_MODULES.SYSTEM }
 ]
 

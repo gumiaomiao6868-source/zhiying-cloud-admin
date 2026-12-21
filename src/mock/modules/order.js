@@ -7,7 +7,9 @@ import {
   REFUND_REASONS,
   REFUNDABLE_ORDER_STATUSES
 } from '@/constants/order'
-import { deductOrderStock, restoreOrderStock } from './product'
+import { LOG_ACTIONS, LOG_MODULES } from '@/constants/permission'
+import { recordOperationLog } from '@/utils/operationLog'
+import { deductOrderStock, reconcileOrderStockEffects, restoreOrderStock } from './product'
 
 const STORAGE_KEY = 'zhiying:order-records'
 const CORRUPT_BACKUP_KEY = `${STORAGE_KEY}:corrupt-backup`
@@ -360,6 +362,7 @@ function createSeedOrders() {
       refundReason:
         status === ORDER_STATUS.REFUNDED ? `${REFUND_REASONS[index % REFUND_REASONS.length]}` : '',
       refundAmount: status === ORDER_STATUS.REFUNDED ? payAmount : 0,
+      stockEffect: 'none',
       updatedAt:
         refundedAt || completedAt || shippedAt || cancelledAt || paidAt || createdAt.toISOString()
     }
@@ -569,6 +572,17 @@ function findOrder(id) {
   return orders.find((order) => order.id === id)
 }
 
+function writeOrderOperation(order, action, detail) {
+  recordOperationLog({
+    module: LOG_MODULES.ORDER,
+    action,
+    targetType: 'order',
+    targetId: order.id,
+    targetName: order.orderNo,
+    detail
+  })
+}
+
 function buildStats() {
   const countByStatus = (status) => orders.filter((order) => order.status === status).length
 
@@ -643,8 +657,14 @@ function confirmPaymentRecord(id, config) {
   const now = new Date().toISOString()
   order.status = ORDER_STATUS.PENDING_SHIPMENT
   order.paidAt = now
+  order.stockEffect = 'deducted'
   order.updatedAt = now
   persistOrders()
+  writeOrderOperation(
+    order,
+    LOG_ACTIONS.ORDER_PAY,
+    `确认收款 ¥${order.payAmount}，扣减 ${order.items.length} 种商品共 ${order.totalQuantity} 件库存`
+  )
   return toPublicOrder(order)
 }
 
@@ -669,6 +689,11 @@ function shipOrderRecord(id, body, config) {
   order.logistics = { company, trackingNo, shippedAt: now }
   order.updatedAt = now
   persistOrders()
+  writeOrderOperation(
+    order,
+    LOG_ACTIONS.ORDER_SHIP,
+    `订单已通过「${company}」发货，运单号 ${trackingNo}`
+  )
   return toPublicOrder(order)
 }
 
@@ -684,6 +709,7 @@ function completeOrderRecord(id, config) {
   order.completedAt = now
   order.updatedAt = now
   persistOrders()
+  writeOrderOperation(order, LOG_ACTIONS.ORDER_COMPLETE, '确认订单已完成')
   return toPublicOrder(order)
 }
 
@@ -711,6 +737,7 @@ function cancelOrderRecord(id, body, config) {
   order.cancelReason = buildReason(reason, remark)
   order.updatedAt = now
   persistOrders()
+  writeOrderOperation(order, LOG_ACTIONS.ORDER_CANCEL, `取消订单，原因：${order.cancelReason}`)
   return toPublicOrder(order)
 }
 
@@ -728,20 +755,36 @@ function refundOrderRecord(id, body, config) {
   const remark = String(body.remark || '').trim()
   if (remark.length > 100) fail(config, '退款说明不能超过 100 个字符')
 
+  const previousStockEffect = order.stockEffect
   restoreOrderStock(order.items, config)
   const now = new Date().toISOString()
   order.status = ORDER_STATUS.REFUNDED
   order.refundedAt = now
   order.refundReason = buildReason(reason, remark)
   order.refundAmount = order.payAmount
+  order.stockEffect = previousStockEffect === 'deducted' ? 'none' : 'restored'
   order.updatedAt = now
   persistOrders()
+  writeOrderOperation(
+    order,
+    LOG_ACTIONS.ORDER_REFUND,
+    `退款 ¥${order.payAmount}，原因：${order.refundReason}；已回补 ${order.totalQuantity} 件商品库存`
+  )
   return toPublicOrder(order)
 }
 
 function resetOrderRecords() {
+  const previousTotal = orders.length
+  reconcileOrderStockEffects(orders)
   orders.splice(0, orders.length, ...createSeedOrders())
   persistOrders()
+  recordOperationLog({
+    module: LOG_MODULES.ORDER,
+    action: LOG_ACTIONS.ORDER_RESET,
+    targetType: 'order',
+    targetName: '全部订单',
+    detail: `恢复初始订单数据，原有 ${previousTotal} 笔，恢复后 ${orders.length} 笔，并回滚订单产生的库存变化`
+  })
   return { total: orders.length }
 }
 

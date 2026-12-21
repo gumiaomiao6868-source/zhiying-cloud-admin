@@ -246,6 +246,9 @@ function resolveLogModule(module, action) {
   if (action.startsWith('auth:')) return LOG_MODULES.AUTH
   if (action.startsWith('role:')) return LOG_MODULES.ROLE
   if (action.startsWith('user-role:')) return LOG_MODULES.USER_ROLE
+  if (action.startsWith('order:')) return LOG_MODULES.ORDER
+  if (action.startsWith('product:')) return LOG_MODULES.PRODUCT
+  if (action.startsWith('settings:')) return LOG_MODULES.SETTINGS
   return LOG_MODULES.SYSTEM
 }
 

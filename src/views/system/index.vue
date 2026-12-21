@@ -315,6 +315,8 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { onBeforeRouteLeave } from 'vue-router'
 import PageHeader from '@/components/PageHeader.vue'
 import logoUrl from '@/assets/logo.svg'
+import { LOG_ACTIONS, LOG_MODULES } from '@/constants/permission'
+import { recordOperationLog } from '@/utils/operationLog'
 import {
   DEFAULT_SYSTEM_SETTINGS,
   PAGE_SIZE_OPTIONS,
@@ -432,6 +434,13 @@ async function handleSave() {
     }
     Object.assign(form, result.settings)
     formRef.value.clearValidate()
+    recordOperationLog({
+      module: LOG_MODULES.SETTINGS,
+      action: LOG_ACTIONS.SETTINGS_SAVE,
+      targetType: 'settings',
+      targetName: '系统偏好配置',
+      detail: `系统名称「${result.settings.systemName}」，默认分页 ${result.settings.defaultPageSize} 条/页，默认统计范围 ${result.settings.defaultStatisticsRange === 'week' ? '近 7 天' : '近 30 天'}`
+    })
     ElMessage.success('系统设置已保存，并已应用到全局展示')
   } finally {
     saving.value = false
@@ -464,6 +473,13 @@ async function handleReset() {
     }
     Object.assign(form, result.settings)
     formRef.value?.clearValidate()
+    recordOperationLog({
+      module: LOG_MODULES.SETTINGS,
+      action: LOG_ACTIONS.SETTINGS_RESET,
+      targetType: 'settings',
+      targetName: '系统偏好配置',
+      detail: '恢复系统名称、简介、默认分页条数和默认统计时间范围为初始配置'
+    })
     ElMessage.success('已恢复默认设置并立即生效')
   } finally {
     resetting.value = false
